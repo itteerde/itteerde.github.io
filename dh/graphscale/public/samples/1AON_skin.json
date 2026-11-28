@@ -1,0 +1,19 @@
+{
+  "theme": "dark",
+  "interaction": {
+    "openLinks": "ctrl-click",
+    "gizmo": true
+  },
+  "links": {
+    "target": "blank",
+    "allowAbsolute": true
+  },
+  "ui": {
+    "fullscreen": false,
+    "stats": true
+  },
+  "dimension": "3d",
+  "camera": {
+    "rotation": "free"
+  }
+}
