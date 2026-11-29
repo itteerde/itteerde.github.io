@@ -1,17 +1,12 @@
 {
   "theme": "dark",
   "node": {
-      "borderWidth": 0.3
-  },
-  "interaction": {
-    "openLinks": "ctrl-click"
-  },
-  "links": {
-    "target": "_self",
-    "allowAbsolute": true
+    "borderWidth": 0.3
   },
   "camera": {
     "rotation": "free"
   },
-  "dimension": "3d"
+  "links": {
+    "target": "self"
+  }
 }
