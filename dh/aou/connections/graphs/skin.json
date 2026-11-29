@@ -1,5 +1,8 @@
 {
   "theme": "dark",
+  "node": {
+      "borderWidth": 0.3
+  },
   "interaction": {
     "openLinks": "ctrl-click"
   },
