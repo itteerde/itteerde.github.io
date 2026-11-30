@@ -1,0 +1,14 @@
+// Graphscape configuration: JSON with comments.
+// Comments (// and /* */) and trailing commas are allowed here and are ignored when applying.
+// Values that equal the default are fine to keep, they are dropped when the configuration is saved.
+{
+  // Base look. Built in: "light", "dark", "blueprint"; more can be added with registerTheme().
+  // Everything below overrides the theme.
+  "theme": "dark",
+  // Default look of nodes. A node can override color, shape and size itself; group colors and rules
+  // sit in between.
+  "node": {
+    // Outline width in world units.
+    "borderWidth": 0.3
+  }
+}

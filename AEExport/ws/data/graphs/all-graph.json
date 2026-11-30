@@ -1,0 +1,135 @@
+{
+  "format": "graphscape",
+  "version": 1,
+  "directed": false,
+  "meta": {
+    "dimension": "3d"
+  },
+  "nodes": [
+    {
+      "label": "Sinder “Jack” Marrow",
+      "x": -125.20813772389232,
+      "y": -91.01366796612334,
+      "z": 0,
+      "id": "n1",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "Master Gunner",
+      "url": "../characters/sinder.html"
+    },
+    {
+      "label": "Enona López",
+      "x": 25.33308827092804,
+      "y": -89.9624065398858,
+      "z": 0,
+      "id": "n2",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "First Mate",
+      "url": "../characters/enona.html"
+    },
+    {
+      "label": "Mirielle Sunshadow",
+      "x": -89.14518937974024,
+      "y": 53.209766353373595,
+      "z": 0,
+      "id": "n3",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "Navigator",
+      "url": "../characters/amber.html"
+    },
+    {
+      "label": "Corinne Vale",
+      "x": -10.0819054195062,
+      "y": 52.60235281449529,
+      "z": 0,
+      "id": "n4",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "Quartermaster",
+      "url": "../characters/corinne.html"
+    },
+    {
+      "label": "Old Man Kelly",
+      "x": -48.692176307232806,
+      "y": -125.49861055086134,
+      "z": 0,
+      "id": "n5",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "Captain",
+      "url": "../characters/kelly.html"
+    },
+    {
+      "label": "Nikki Doboro",
+      "x": -144.75293405654284,
+      "y": -8.634672490472,
+      "z": 0,
+      "id": "n6",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "Helmswoman",
+      "url": "../characters/nikki.html"
+    },
+    {
+      "label": "Suture",
+      "x": 38.42080119254974,
+      "y": -10.601210592205112,
+      "z": 0,
+      "id": "n7",
+      "group": "Crew",
+      "color": "#A80000",
+      "sublabel": "Surgeon",
+      "url": "../characters/suture.html"
+    },
+    {
+      "label": "The Story",
+      "x": -49.642535216908065,
+      "y": -32.57141970522263,
+      "z": 0,
+      "id": "n8",
+      "sublabel": "Ship (Schooner)",
+      "url": "../characters/index.html",
+      "group": "Crew",
+      "color": "#A80000"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n7",
+      "target": "n8",
+      "id": "e11"
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "id": "e12"
+    },
+    {
+      "source": "n2",
+      "target": "n8",
+      "id": "e13"
+    },
+    {
+      "source": "n3",
+      "target": "n8",
+      "id": "e14"
+    },
+    {
+      "source": "n4",
+      "target": "n8",
+      "id": "e15"
+    },
+    {
+      "source": "n5",
+      "target": "n8",
+      "id": "e16"
+    },
+    {
+      "source": "n6",
+      "target": "n8",
+      "id": "e17"
+    }
+  ]
+}
