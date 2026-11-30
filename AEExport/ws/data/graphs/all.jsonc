@@ -10,5 +10,11 @@
   "node": {
     // Outline width in world units.
     "borderWidth": 0.3
+  },
+  // Camera and view fitting.
+  "camera": {
+    // 3D only. "orbit": horizon stays level, tilt stops at the poles. "free": trackball, unlimited
+    // rotation around every axis.
+    "rotation": "free"
   }
 }
