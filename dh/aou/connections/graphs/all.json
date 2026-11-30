@@ -4,7 +4,22 @@
   "directed": false,
   "meta": {
     "title": "All",
-    "dimension": "3d"
+    "dimension": "3d",
+    "view": {
+      "dimension": "3d",
+      "target": [
+        48.132,
+        -156.529,
+        80.486
+      ],
+      "halfHeight": 411.881,
+      "aspect": 1.831,
+      "direction": [
+        -0.402,
+        -0.619,
+        0.674
+      ]
+    }
   },
   "nodes": [
     {
@@ -390,9 +405,9 @@
       "y": -155.50890512634533,
       "z": 243.76114635536382,
       "group": "Nowhere",
+      "url": "../journals/session-036.html",
       "color": "#DB8000",
-      "id": "n10",
-      "url": "../journals/session-036.html"
+      "id": "n10"
     },
     {
       "label": "?",
@@ -409,29 +424,29 @@
       "y": -421.6385254524147,
       "z": 401.47224569208777,
       "group": "Nowhere",
+      "url": "../journals/session-036.html",
       "color": "#DB8000",
-      "id": "n49",
-      "url": "../journals/session-036.html"
+      "id": "n49"
     },
     {
       "label": "Samael",
       "x": 96.52040373503809,
       "y": -366.6053179668447,
       "z": 442.9453554489625,
-      "id": "n11",
       "group": "Nowhere",
+      "url": "../journals/session-036.html",
       "color": "#db8000",
-      "url": "../journals/session-036.html"
+      "id": "n11"
     },
     {
       "label": "Kalor Vex",
       "x": 102.96558257231736,
       "y": -166.73193733215388,
       "z": 240.59903478676625,
-      "id": "n50",
-      "color": "#c4c4c4",
       "group": "Dead",
-      "url": "../journals/session-036.html"
+      "url": "../journals/session-036.html",
+      "color": "#c4c4c4",
+      "id": "n50"
     }
   ],
   "edges": [
@@ -712,20 +727,20 @@
       "target": "n28"
     },
     {
+      "id": "e44",
       "source": "n11",
-      "target": "n28",
-      "id": "e44"
+      "target": "n28"
     },
     {
+      "id": "e57",
       "source": "n50",
-      "target": "n21",
-      "id": "e57"
+      "target": "n21"
     },
     {
-      "source": "n4",
-      "target": "n50",
       "id": "e58",
-      "label": "killed pit-fighting"
+      "label": "killed pit-fighting",
+      "source": "n4",
+      "target": "n50"
     }
   ]
 }
