@@ -5,7 +5,7 @@ Teaching examples and private groups stuff.
 
 ## Daggerheart
 
-- [Aetherial Expans](https://itteerde.github.io/AEExport/ws/index.html)
+- [Aetherial Expans](https://itteerde.github.io/dh/ae/index.html)
 - [Chains of Asmodeus](https://itteerde.github.io/dh/coa)
 - [Age of Umbra](https://itteerde.github.io/dh/aou)
 
