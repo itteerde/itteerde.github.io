@@ -10,7 +10,7 @@
        font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
   #out{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
   #out > div{padding:1px 4px;border-left:3px solid transparent}
-  .in{color:#8cf}.err{color:#f88}.res{color:#9e9}.warn{color:#fc6}.und{color:#777}
+  .in{color:#8cf}.err{color:#f88}.res{color:#9e9}.warn{color:#fc6}.und{color:#888}
   #out > .mark{background:#2a2a1a;border-left-color:#fc6}
 
   #more{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border-top:1px solid #333}
@@ -20,7 +20,7 @@
 
   #bar{display:flex;flex-direction:column;gap:6px;padding:6px;border-top:1px solid #333}
   #status{min-height:1.2em;font-size:13px;color:#fc6;padding:0 2px}
-  textarea{height:4em;background:#000;color:#fff;border:1px solid #444;
+  textarea{height:4em;max-height:50dvh;background:#000;color:#fff;border:1px solid #444;
            font:16px ui-monospace,Menlo,Consolas,monospace;padding:6px;resize:vertical}
   #btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
   #btns button{height:44px;font-size:16px;color:#fff;border:0;padding:0;background:#246;
@@ -120,11 +120,19 @@ function workerMain() {
       if (anc.includes(v)) return '[Circular]';
       if (--budget < 0) return '…';
       if (v instanceof Error)
-        return lvl === 0 ? cleanStack(v) : '[' + (v.name || 'Error') + ': ' + v.message + ']';
-      if (v instanceof Date) return isNaN(v) ? 'Invalid Date' : v.toISOString();
-      if (v instanceof RegExp) return String(v);
+        return lvl === 0 ? cleanStack(v) : '[' + (v.name || 'Error') + ': ' + (v.message ?? '') + ']';
+      if (v instanceof Date) {
+        try {
+          const t = Date.prototype.getTime.call(v);
+          return Number.isNaN(t) ? 'Invalid Date' : Date.prototype.toISOString.call(v);
+        } catch {}
+      }
+      if (v instanceof RegExp) {
+        try { return RegExp.prototype.toString.call(v); } catch {}
+      }
       if (v instanceof Promise) return 'Promise {…}';
-      if (v instanceof WeakMap || v instanceof WeakSet) return v.constructor.name + ' {…}';
+      if (v instanceof WeakMap || v instanceof WeakSet)
+        return (ctorName(v) || 'Object') + ' {…}';
       if (v instanceof ArrayBuffer) return 'ArrayBuffer(' + v.byteLength + ')';
       if (lvl > 6) return Array.isArray(v) ? '[Array]' : '[Object]';
 
@@ -230,25 +238,36 @@ function workerMain() {
   // ---------- tokenizer (just enough JS to find top-level declarations) ----------
   const REGEX_KW = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void',
                             'throw', 'case', 'do', 'else', 'yield', 'await']);
+  const EXPR_PREFIX_KW = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void',
+                                  'throw', 'case', 'yield', 'await']);
   const OPS = new Set(['=', '+', '-', '*', '/', '%', '&', '|', '^', '!', '~', '<', '>', '?', ':', ',', '.', '(', '[']);
 
   function tokenize(src) {
     const toks = [], stack = [], n = src.length;
     let i = 0, nl = false, depth = 0;
-    const push = (t, s, e, v) => {
-      toks.push({ t, s, e, v: v === undefined ? src.slice(s, e) : v, nl, d: depth });
+    const push = (t, s, e, v, extra) => {
+      toks.push({ t, s, e, v: v === undefined ? src.slice(s, e) : v, nl, d: depth, ...extra });
       nl = false;
     };
     const isIdStart = c => /[A-Za-z_$\u0080-\uFFFF]/.test(c);
     const isIdPart = c => /[\w$\u0080-\uFFFF]/.test(c);
     const operandBefore = t => t && (t.t === 'num' || t.t === 'str' || t.t === 'tpl' || t.t === 're' ||
-      (t.t === 'id' && !REGEX_KW.has(t.v)) || t.v === ')' || t.v === ']');
+      (t.t === 'id' && !REGEX_KW.has(t.v)) || t.v === ')' || t.v === ']' || t.objClose);
+    function braceStartsObj() {
+      const p = toks[toks.length - 1];
+      if (!p) return false; // top-level `{` starts a block
+      if (p.v === '(' || p.v === '[' || p.v === ',' || p.v === '?' || p.v === ':' || p.v === '${' || p.v === '}${') return true;
+      if (p.v === '=>') return false; // arrow body block `{ ... }`
+      if (p.t === 'punct' && OPS.has(p.v)) return true;
+      if (p.t === 'id') return EXPR_PREFIX_KW.has(p.v);
+      return false;
+    }
     function regexAllowed() {
       const p = toks[toks.length - 1];
       if (!p) return true;
       if (p.t === 'id') return REGEX_KW.has(p.v);
       if (p.t === 'num' || p.t === 'str' || p.t === 'tpl' || p.t === 're') return false;
-      if (p.v === ')' || p.v === ']') return false;
+      if (p.v === ')' || p.v === ']' || p.objClose) return false;
       if ((p.v === '+' || p.v === '-')) {            // postfix ++ / --  →  division follows
         const p2 = toks[toks.length - 2], p3 = toks[toks.length - 3];
         if (p2 && p2.v === p.v && p2.e === p.s && operandBefore(p3)) return false;
@@ -313,7 +332,12 @@ function workerMain() {
         while (i < n && isIdPart(src[i])) i++;
         push('re', s, i); continue;
       }
-      if (c === '{') { push('punct', s, ++i); stack.push('b'); depth++; continue; }
+      if (c === '{') {
+        const isObj = braceStartsObj();
+        push('punct', s, ++i);
+        stack.push(isObj ? 'o' : 'b');
+        depth++; continue;
+      }
       if (c === '(' || c === '[') { push('punct', s, ++i); depth++; continue; }
       if (c === ')' || c === ']') { depth = Math.max(0, depth - 1); push('punct', s, ++i); continue; }
       if (c === '}') {
@@ -323,9 +347,10 @@ function workerMain() {
         if (top === 't') {
           if (readTemplate()) { push('punct', s, i, '}${'); stack.push('t'); depth++; }
           else push('tpl', s, i);
-        } else push('punct', s, i);
+        } else push('punct', s, i, undefined, top === 'o' ? { objClose: true } : undefined);
         continue;
       }
+      if (c === '=' && src[i + 1] === '>') { i += 2; push('punct', s, i, '=>'); continue; }
       push('punct', s, ++i);
     }
     return toks;
@@ -334,7 +359,7 @@ function workerMain() {
   function postfix(toks, k) {            // toks[k-1] is the second char of ++ / --
     const a = toks[k - 1], b = toks[k - 2], c = toks[k - 3];
     return !!(b && b.v === a.v && b.e === a.s && c &&
-      (c.t === 'num' || (c.t === 'id' && !REGEX_KW.has(c.v)) || c.v === ')' || c.v === ']'));
+      (c.t === 'num' || (c.t === 'id' && !REGEX_KW.has(c.v)) || c.v === ')' || c.v === ']' || c.objClose));
   }
   // Does the token at k continue the expression that precedes it (no ASI)?
   function continues(toks, k) {
@@ -445,11 +470,16 @@ function workerMain() {
     const { toks, edits } = info;
     const wrap = (head, tail) => 'with (globalThis) {\n' + head +
       (tail === null ? '' : '\n;return (\n' + tail + '\n)') + '\n}';
-    for (let k = toks.length - 1; k > 0; k--) {
+    // Find last token before trailing semicolons/comments
+    let endIdx = toks.length - 1;
+    while (endIdx >= 0 && toks[endIdx].d === 0 && toks[endIdx].t === 'punct' && toks[endIdx].v === ';') endIdx--;
+    const tailEnd = endIdx >= 0 ? toks[endIdx].e : 0;
+
+    for (let k = endIdx; k > 0; k--) {
       const t = toks[k], p = toks[k - 1];
       if (t.d !== 0) continue;
       if (!((p.t === 'punct' && p.d === 0 && p.v === ';') || (t.nl && !continues(toks, k)))) continue;
-      const tail = code.slice(t.s).trim().replace(/;+\s*$/, '');
+      const tail = code.slice(t.s, tailEnd).trim();
       if (!tail) continue;
       const head = render(code, edits, t.s);
       try {
@@ -496,7 +526,7 @@ function workerMain() {
 // ======================================================================
 // Main thread
 // ======================================================================
-const MAX_OUT = 500, MAX_LEN = 5000, MAX_STORE = 1e6;
+const MAX_OUT = 500, MAX_LEN = 5000, MAX_STORE = 100_000;
 const HKEY = 'jsconsole:hist', CKEY = 'jsconsole:cfg';
 
 let cfg = { persist: true, replay: false };
@@ -518,14 +548,16 @@ function spawn() {
   spawnGen++; jobs.clear(); replaying = false;
   waiters.forEach(r => r()); waiters.clear();
   worker = null;
+  let url = null;
+  const revoke = () => { if (url) { URL.revokeObjectURL(url); url = null; } };
   try {
-    const url = URL.createObjectURL(new Blob(['(' + workerMain + ')()'], { type: 'text/javascript' }));
+    url = URL.createObjectURL(new Blob(['(' + workerMain + ')()'], { type: 'text/javascript' }));
     const w = new Worker(url);
     worker = w;
     w.onmessage = e => {
       if (w !== worker) return;
       const { t, s, id, ok } = e.data;
-      if (t === 'ready') { URL.revokeObjectURL(url); }
+      if (t === 'ready') { revoke(); }
       else if (t === 'done') {
         const j = jobs.get(id);
         jobs.delete(id);
@@ -539,10 +571,12 @@ function spawn() {
     };
     w.onerror = e => {
       if (w !== worker) return;
+      revoke();
       e.preventDefault();
       enqueue('err', e.message || 'Worker error');
     };
   } catch (err) {
+    revoke();
     enqueue('err', 'Cannot start worker: ' + (err && err.message || err));
   }
   updateStatus();
@@ -598,9 +632,13 @@ const queue = [];
 let dropped = 0, timer = 0;
 
 function mark(el) {
-  if (marked) marked.classList.remove('mark');
+  if (marked) { marked.classList.remove('mark'); marked.removeAttribute('aria-current'); }
   marked = el;
-  if (el) { el.classList.add('mark'); el.scrollIntoView({ block: 'nearest' }); }
+  if (el) {
+    el.classList.add('mark');
+    el.setAttribute('aria-current', 'true');
+    el.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function mk(cls, text) {
@@ -702,12 +740,14 @@ function histUp() {
   if (hi === inputHistory.length) draft = inp.value;
   hi--;
   inp.value = inputHistory[hi];
+  inp.setSelectionRange(0, 0);
   inp.focus();
 }
 function histDown() {
   if (!inputHistory.length || hi >= inputHistory.length) return;
   hi++;
   inp.value = hi < inputHistory.length ? inputHistory[hi] : draft;
+  inp.setSelectionRange(inp.value.length, inp.value.length);
   inp.focus();
 }
 
@@ -721,7 +761,8 @@ function run() {
   saveHistory();
   inp.value = '';
   enqueue('in', '> ' + code);
-  replayP.then(() => start(code));
+  const queuedReplay = replayP;
+  replayP = queuedReplay.then(() => start(code));
   inp.focus({ preventScroll: true });
 }
 
