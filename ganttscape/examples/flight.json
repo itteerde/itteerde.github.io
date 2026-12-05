@@ -1,0 +1,42 @@
+{
+  "format": "ganttscape", "version": 1,
+  "meta": { "title": "Flight NX 417 – 55 s unreliable-airspeed event (fictional, illustrative)", "description": "Sub-minute timeline with millisecond resolution; zoom in to see the ticks." },
+  "time": { "mode": "calendar" },
+  "skin": "forensic", "theme": "dark",
+  "lanes": [
+    { "id": "path", "label": "Flight path" }, { "id": "sys", "label": "Aircraft systems", "rowHeight": 1.1 },
+    { "id": "crew", "label": "Crew" }, { "id": "atc", "label": "ATC" }
+  ],
+  "categories": [
+    { "id": "cause", "label": "Cause", "style": { "fill": "#da3633", "shape": "diamond" } },
+    { "id": "warn", "label": "Warning", "style": { "fill": "#bb8009" } },
+    { "id": "anom", "label": "Anomaly", "style": { "fill": "#e5534b" } },
+    { "id": "act", "label": "Crew action", "style": { "fill": "#2f81f7" } },
+    { "id": "comm", "label": "Radio", "style": { "fill": "#8957e5", "shape": "circle" } },
+    { "id": "ok", "label": "Nominal", "style": { "fill": "#2ea043" } }
+  ],
+  "nodes": [
+    { "id": "cruise", "label": "Cruise FL370", "sub": "Autopilot engaged · M 0.78", "start": "2027-03-14T09:41:10.000", "end": "2027-03-14T09:41:21.800", "lane": "path", "category": "ok" },
+    { "id": "pitot", "kind": "event", "label": "Pitot probes ice over", "start": "2027-03-14T09:41:21.800", "lane": "sys", "category": "cause" },
+    { "id": "apd", "kind": "event", "label": "Autopilot disconnects", "start": "2027-03-14T09:41:22.400", "lane": "sys", "category": "warn" },
+    { "id": "spd", "label": "Airspeed disagree", "sub": "Alternate law", "start": "2027-03-14T09:41:22.400", "end": "2027-03-14T09:41:41.000", "lane": "sys", "category": "warn" },
+    { "id": "pitch", "label": "Pitch-down", "sub": "uncommanded", "start": "2027-03-14T09:41:22.400", "end": "2027-03-14T09:41:27.900", "lane": "path", "category": "anom" },
+    { "id": "stall", "label": "Stall warning", "sub": "intermittent", "start": "2027-03-14T09:41:24.300", "end": "2027-03-14T09:41:31.100", "lane": "sys", "category": "warn" },
+    { "id": "pf", "kind": "event", "label": "PF: \"I have control\"", "start": "2027-03-14T09:41:23.100", "lane": "crew", "category": "act" },
+    { "id": "pm", "kind": "event", "label": "PM calls unreliable airspeed", "start": "2027-03-14T09:41:25.600", "lane": "crew", "category": "act" },
+    { "id": "mem", "label": "Memory items", "sub": "pitch & thrust", "start": "2027-03-14T09:41:28.000", "end": "2027-03-14T09:41:34.500", "lane": "crew", "category": "act" },
+    { "id": "recov", "label": "Recovery inputs", "start": "2027-03-14T09:41:27.900", "end": "2027-03-14T09:41:36.200", "lane": "path", "category": "act" },
+    { "id": "may", "kind": "event", "label": "MAYDAY call", "start": "2027-03-14T09:41:37.400", "lane": "crew", "category": "comm" },
+    { "id": "atcrx", "kind": "event", "label": "MAYDAY received", "start": "2027-03-14T09:41:38.100", "lane": "atc", "category": "comm" },
+    { "id": "thaw", "kind": "event", "label": "Probes clear, airspeed valid", "start": "2027-03-14T09:41:41.000", "lane": "sys", "category": "ok" },
+    { "id": "stab", "label": "Stabilised", "sub": "pitch & thrust, 280 kt", "start": "2027-03-14T09:41:36.200", "end": "2027-03-14T09:41:49.800", "lane": "path", "category": "ok" },
+    { "id": "vec", "label": "Radar vectors to alternate", "start": "2027-03-14T09:41:42.000", "end": "2027-03-14T09:42:05.000", "lane": "atc", "category": "comm" },
+    { "id": "div", "label": "Diverting", "start": "2027-03-14T09:41:49.800", "end": "2027-03-14T09:42:05.000", "lane": "path", "category": "ok" }
+  ],
+  "edges": [
+    { "from": "cruise", "to": "pitot" }, { "from": "pitot", "to": "apd", "label": "0.6 s" }, { "from": "apd", "to": "spd" }, { "from": "apd", "to": "pitch" },
+    { "from": "apd", "to": "pf" }, { "from": "pf", "to": "pm" }, { "from": "pm", "to": "mem" }, { "from": "mem", "to": "may" }, { "from": "may", "to": "atcrx" },
+    { "from": "pitch", "to": "recov" }, { "from": "recov", "to": "stab" }, { "from": "stab", "to": "div" },
+    { "from": "atcrx", "to": "vec" }, { "from": "spd", "to": "thaw" }
+  ]
+}

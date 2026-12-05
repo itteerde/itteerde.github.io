@@ -1,0 +1,50 @@
+{
+  "format": "ganttscape", "version": 1,
+  "meta": { "title": "Mobile app 1.0 – project plan", "description": "Classic business view: lanes per team, dependencies, milestones." },
+  "time": { "mode": "calendar" },
+  "skin": "business",
+  "lanes": [
+    { "id": "product", "label": "Product" }, { "id": "design", "label": "Design" },
+    { "id": "backend", "label": "Backend" }, { "id": "frontend", "label": "Frontend" },
+    { "id": "qa", "label": "QA" }, { "id": "launch", "label": "Launch" }
+  ],
+  "groups": [ { "id": "fe", "label": "Frontend delivery" } ],
+  "categories": [
+    { "id": "plan", "label": "Planning", "style": { "fill": "#64748b" } },
+    { "id": "build", "label": "Build", "style": { "fill": "#3b82f6" } },
+    { "id": "review", "label": "Review / test", "style": { "fill": "#d97706" } },
+    { "id": "ms", "label": "Milestone", "style": { "fill": "#16a34a", "shape": "diamond" } },
+    { "id": "risk", "label": "Risk", "style": { "fill": "#dc2626", "shape": "circle" } }
+  ],
+  "nodes": [
+    { "id": "kick", "kind": "event", "label": "Kick-off", "start": "2027-01-04", "lane": "product", "category": "ms" },
+    { "id": "req", "label": "Requirements", "sub": "Interviews, scope,\nsuccess metrics", "start": "2027-01-04", "end": "2027-01-22", "lane": "product", "category": "plan", "progress": 1, "url": "https://example.com/specs/requirements" },
+    { "id": "ux", "label": "UX research", "start": "2027-01-22", "end": "2027-02-12", "lane": "design", "category": "plan", "progress": 1 },
+    { "id": "wire", "label": "Wireframes", "start": "2027-02-12", "end": "2027-02-26", "lane": "design", "category": "build", "progress": 0.8 },
+    { "id": "ui", "label": "Visual design", "sub": "Design system v1", "start": "2027-02-26", "end": "2027-03-19", "lane": "design", "category": "build" },
+    { "id": "arch", "label": "Architecture", "start": "2027-01-22", "end": "2027-02-05", "lane": "backend", "category": "plan", "progress": 1 },
+    { "id": "api", "label": "API & data model", "start": "2027-02-05", "end": "2027-03-05", "lane": "backend", "category": "build", "progress": 0.6 },
+    { "id": "freeze", "kind": "event", "label": "Vendor API freeze", "start": "2027-03-12", "lane": "backend", "category": "risk" },
+    { "id": "auth", "label": "Auth service", "start": "2027-03-05", "end": "2027-03-26", "lane": "backend", "category": "build" },
+    { "id": "int", "label": "Integrations", "sub": "Payments, push,\nanalytics", "start": "2027-03-26", "end": "2027-04-23", "lane": "backend", "category": "build" },
+    { "id": "shell", "label": "App shell", "start": "2027-02-26", "end": "2027-03-19", "lane": "frontend", "category": "build", "group": "fe" },
+    { "id": "feat", "label": "Feature screens", "start": "2027-03-19", "end": "2027-04-23", "lane": "frontend", "category": "build", "group": "fe" },
+    { "id": "pol", "label": "Polish & a11y", "start": "2027-04-23", "end": "2027-05-07", "lane": "frontend", "category": "review", "group": "fe" },
+    { "id": "tplan", "label": "Test plan", "start": "2027-02-26", "end": "2027-03-12", "lane": "qa", "category": "plan" },
+    { "id": "auto", "label": "Test automation", "start": "2027-03-12", "end": "2027-04-23", "lane": "qa", "category": "build" },
+    { "id": "beta", "kind": "event", "label": "Beta release", "start": "2027-05-07", "lane": "launch", "category": "ms" },
+    { "id": "feed", "label": "Beta feedback", "start": "2027-05-10", "end": "2027-05-28", "lane": "launch", "category": "review" },
+    { "id": "reg", "label": "Regression & perf", "start": "2027-05-10", "end": "2027-05-28", "lane": "qa", "category": "review" },
+    { "id": "fix", "label": "Fixes", "start": "2027-05-28", "end": "2027-06-11", "lane": "launch", "category": "build" },
+    { "id": "rel", "kind": "event", "label": "Release 1.0", "start": "2027-06-14", "lane": "launch", "category": "ms" }
+  ],
+  "edges": [
+    { "from": "kick", "to": "req" }, { "from": "req", "to": "arch" }, { "from": "req", "to": "ux" },
+    { "from": "ux", "to": "wire" }, { "from": "wire", "to": "ui" }, { "from": "wire", "to": "shell" }, { "from": "wire", "to": "tplan" },
+    { "from": "arch", "to": "api" }, { "from": "api", "to": "auth" }, { "from": "auth", "to": "int" },
+    { "from": "shell", "to": "feat" }, { "from": "ui", "to": "feat" }, { "from": "feat", "to": "pol" },
+    { "from": "tplan", "to": "auto" }, { "from": "int", "to": "beta", "label": "integration freeze" }, { "from": "pol", "to": "beta" },
+    { "from": "beta", "to": "feed" }, { "from": "beta", "to": "reg" }, { "from": "auto", "to": "reg" },
+    { "from": "feed", "to": "fix" }, { "from": "reg", "to": "fix" }, { "from": "fix", "to": "rel", "label": "release train" }
+  ]
+}

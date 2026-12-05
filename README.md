@@ -18,6 +18,11 @@ Learning and teaching project.
 - [Repository](https://github.com/itteerde/graphscape)
 
 
+## GanttScape
+
+- [Viewer/Editor](/ganttscape/index.html)
+
+
 ## Small Tools
 
 - [Console](/console/console.html)

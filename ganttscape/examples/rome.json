@@ -1,0 +1,71 @@
+{
+  "format": "ganttscape", "version": 1,
+  "meta": { "title": "Rome, 753 BC – AD 476", "description": "Years use astronomical numbering in the file (-000026 = 27 BC); the axis shows BC/AD." },
+  "time": { "mode": "calendar" },
+  "skin": "history", "theme": "light",
+  "lanes": [
+    { "id": "per", "label": "Constitution" }, { "id": "emp", "label": "Rulers", "rowHeight": 1.1 },
+    { "id": "war", "label": "Wars" }, { "id": "evt", "label": "Events", "rowHeight": 1.2 }
+  ],
+  "categories": [
+    { "id": "state", "label": "Constitution", "style": { "fill": "#7c5a2b", "shape": "chevron" } },
+    { "id": "julio", "label": "Julio-Claudian", "style": { "fill": "#8c3b2a" } },
+    { "id": "civil", "label": "Year of the Four Emperors", "style": { "fill": "#555555" } },
+    { "id": "flav", "label": "Flavian", "style": { "fill": "#b0742a" } },
+    { "id": "nerva", "label": "Nerva–Antonine", "style": { "fill": "#2f6f6a" } },
+    { "id": "war", "label": "War", "style": { "fill": "#9b1c1c", "shape": "pill" } },
+    { "id": "disaster", "label": "Disaster", "style": { "fill": "#c2410c" } }
+  ],
+  "nodes": [
+    { "id": "kingdom", "label": "Roman Kingdom", "sub": "753–509 BC", "start": "-000752-04-21", "end": "-000508-01-01", "lane": "per", "category": "state" },
+    { "id": "republic", "label": "Roman Republic", "sub": "509–27 BC", "start": "-000508-01-01", "end": "-000026-01-16", "lane": "per", "category": "state" },
+    { "id": "principate", "label": "Principate", "sub": "27 BC – AD 284", "start": "-000026-01-16", "end": "0284-11-20", "lane": "per", "category": "state" },
+    { "id": "dominate", "label": "Dominate", "sub": "AD 284 – 476 (West)", "start": "0284-11-20", "end": "0476-09-04", "lane": "per", "category": "state" },
+
+    { "id": "aug", "label": "Augustus", "sub": "27 BC – AD 14", "start": "-000026-01-16", "end": "0014-08-19", "lane": "emp", "category": "julio" },
+    { "id": "tib", "label": "Tiberius", "sub": "14–37", "start": "0014-09-18", "end": "0037-03-16", "lane": "emp", "category": "julio" },
+    { "id": "cal", "label": "Caligula", "sub": "37–41", "start": "0037-03-18", "end": "0041-01-24", "lane": "emp", "category": "julio" },
+    { "id": "cla", "label": "Claudius", "sub": "41–54", "start": "0041-01-25", "end": "0054-10-13", "lane": "emp", "category": "julio" },
+    { "id": "ner", "label": "Nero", "sub": "54–68", "start": "0054-10-13", "end": "0068-06-09", "lane": "emp", "category": "julio" },
+    { "id": "four", "label": "Four Emperors", "sub": "68–69", "start": "0068-06-09", "end": "0069-12-21", "lane": "emp", "category": "civil" },
+    { "id": "ves", "label": "Vespasian", "sub": "69–79", "start": "0069-12-21", "end": "0079-06-24", "lane": "emp", "category": "flav" },
+    { "id": "tit", "label": "Titus", "sub": "79–81", "start": "0079-06-24", "end": "0081-09-13", "lane": "emp", "category": "flav" },
+    { "id": "dom", "label": "Domitian", "sub": "81–96", "start": "0081-09-14", "end": "0096-09-18", "lane": "emp", "category": "flav" },
+    { "id": "nerv", "label": "Nerva", "start": "0096-09-18", "end": "0098-01-28", "lane": "emp", "category": "nerva" },
+    { "id": "tra", "label": "Trajan", "sub": "98–117", "start": "0098-01-28", "end": "0117-08-08", "lane": "emp", "category": "nerva" },
+    { "id": "had", "label": "Hadrian", "sub": "117–138", "start": "0117-08-11", "end": "0138-07-10", "lane": "emp", "category": "nerva" },
+    { "id": "ant", "label": "Antoninus Pius", "sub": "138–161", "start": "0138-07-10", "end": "0161-03-07", "lane": "emp", "category": "nerva" },
+    { "id": "mar", "label": "Marcus Aurelius", "sub": "161–180", "start": "0161-03-07", "end": "0180-03-17", "lane": "emp", "category": "nerva" },
+
+    { "id": "p1", "label": "First Punic War", "sub": "264–241 BC", "start": "-000263-01-01", "end": "-000240-03-10", "lane": "war", "category": "war" },
+    { "id": "p2", "label": "Second Punic War", "sub": "218–201 BC", "start": "-000217-01-01", "end": "-000200-10-19", "lane": "war", "category": "war" },
+    { "id": "p3", "label": "Third Punic War", "sub": "149–146 BC", "start": "-000148-01-01", "end": "-000145-06-01", "lane": "war", "category": "war" },
+    { "id": "civ", "label": "Caesar's civil war", "sub": "49–45 BC", "start": "-000048-01-10", "end": "-000044-03-17", "lane": "war", "category": "war" },
+    { "id": "marco", "label": "Marcomannic Wars", "sub": "166–180", "start": "0166-01-01", "end": "0180-03-17", "lane": "war", "category": "war" },
+
+    { "id": "alps", "kind": "event", "label": "Hannibal crosses the Alps", "start": "-000217-10-15", "lane": "evt" },
+    { "id": "cannae", "kind": "event", "label": "Battle of Cannae", "start": "-000215-08-02", "lane": "evt", "url": "https://en.wikipedia.org/wiki/Battle_of_Cannae", "target": "_blank" },
+    { "id": "zama", "kind": "event", "label": "Battle of Zama", "start": "-000201-10-19", "lane": "evt" },
+    { "id": "carth", "kind": "event", "label": "Carthage destroyed", "start": "-000145-06-01", "lane": "evt" },
+    { "id": "rub", "kind": "event", "label": "Caesar crosses the Rubicon", "start": "-000048-01-10", "lane": "evt" },
+    { "id": "ides", "kind": "event", "label": "Ides of March", "sub": "Caesar assassinated", "start": "-000043-03-15", "lane": "evt" },
+    { "id": "actium", "kind": "event", "label": "Battle of Actium", "start": "-000030-09-02", "lane": "evt", "url": "https://en.wikipedia.org/wiki/Battle_of_Actium", "target": "_blank" },
+    { "id": "fire", "kind": "event", "label": "Great Fire of Rome", "start": "0064-07-19", "lane": "evt", "category": "disaster" },
+    { "id": "vesuv", "kind": "event", "label": "Vesuvius erupts", "sub": "Pompeii & Herculaneum", "start": "0079-08-24", "lane": "evt", "category": "disaster", "url": "https://en.wikipedia.org/wiki/Eruption_of_Mount_Vesuvius_in_79_CE", "target": "_blank",
+      "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 21 L9 9 L12 13 L16 5 L22 21 Z' fill='%23fff7ed'/%3E%3Ccircle cx='16' cy='3' r='1.6' fill='%23fdba74'/%3E%3C/svg%3E" },
+    { "id": "colos", "kind": "event", "label": "Colosseum opens", "start": "0080-04-01", "lane": "evt" },
+    { "id": "wall", "kind": "event", "label": "Hadrian's Wall begun", "start": "0122-01-01", "lane": "evt" },
+    { "id": "milan", "kind": "event", "label": "Edict of Milan", "start": "0313-06-01", "lane": "evt" },
+    { "id": "sack", "kind": "event", "label": "Visigoths sack Rome", "start": "0410-08-24", "lane": "evt", "category": "disaster" },
+    { "id": "fall", "kind": "event", "label": "Last Western emperor deposed", "start": "0476-09-04", "lane": "evt" }
+  ],
+  "edges": [
+    { "from": "kingdom", "to": "republic" }, { "from": "republic", "to": "principate" }, { "from": "principate", "to": "dominate" },
+    { "from": "aug", "to": "tib" }, { "from": "tib", "to": "cal" }, { "from": "cal", "to": "cla" }, { "from": "cla", "to": "ner" },
+    { "from": "ner", "to": "four" }, { "from": "four", "to": "ves" }, { "from": "ves", "to": "tit" }, { "from": "tit", "to": "dom" },
+    { "from": "dom", "to": "nerv" }, { "from": "nerv", "to": "tra" }, { "from": "tra", "to": "had" }, { "from": "had", "to": "ant" }, { "from": "ant", "to": "mar" },
+    { "from": "p1", "to": "p2", "label": "uneasy peace" }, { "from": "p2", "to": "p3", "label": "Rome ascendant" },
+    { "from": "alps", "to": "cannae" }, { "from": "cannae", "to": "zama" }, { "from": "zama", "to": "carth" },
+    { "from": "rub", "to": "ides" }, { "from": "ides", "to": "actium" }
+  ]
+}

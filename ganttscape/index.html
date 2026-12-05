@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GanttScape</title>
+<style>
+  html, body { height: 100%; margin: 0; font: 13px system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; background: #14171c; color: #e5e7eb; }
+  header { display: flex; gap: 12px; align-items: center; padding: 6px 12px; background: #0f1216; }
+  header b { font-size: 15px; letter-spacing: .02em; }
+  header select, header a { font: inherit; color: inherit; background: #1b1f27; border: 1px solid #323946; border-radius: 5px; padding: 3px 8px; text-decoration: none; }
+  header span { color: #8b98a8; margin-left: auto; }
+  #chart { flex: 1; min-height: 0; }
+</style>
+</head>
+<body>
+<header>
+  <b>GanttScape</b>
+  <select id="ex" title="Example"></select>
+  <a id="mode" href="#">viewer only</a>
+  <span>wheel zoom · drag pan · shift+drag select · double-click to create/edit · F full screen</span>
+</header>
+<div id="chart"></div>
+<script type="module">
+  import { create } from './ganttscape.js';
+  const examples = {
+    business: 'Business – project plan', rome: 'History – Rome 753 BC – AD 476',
+    flight: 'Forensic – 55 s incident', cosmos: 'Cosmology – 13.8 Gyr', stress: 'Stress – 3 000 tasks',
+  };
+  const q = new URLSearchParams(location.search), viewOnly = q.get('mode') === 'view';
+  const sel = document.getElementById('ex');
+  for (const [k, v] of Object.entries(examples)) sel.append(new Option(v, k));
+  sel.value = q.get('example') in examples ? q.get('example') : 'business';
+  const g = create(document.getElementById('chart'), { editable: !viewOnly, src: `examples/${sel.value}.json` });
+  sel.onchange = async () => {
+    if (g.editor?.model.dirty && !confirm('Discard unsaved changes?')) { sel.value = sel.dataset.cur; return; }
+    sel.dataset.cur = sel.value;
+    g.load(await (await fetch(`examples/${sel.value}.json`)).json());
+  };
+  sel.dataset.cur = sel.value;
+  const mode = document.getElementById('mode');
+  mode.textContent = viewOnly ? 'open editor' : 'viewer only';
+  mode.href = `?example=${sel.value}${viewOnly ? '' : '&mode=view'}`;
+  sel.addEventListener('change', () => (mode.href = `?example=${sel.value}${viewOnly ? '' : '&mode=view'}`));
+  window.gantt = g; // handy in the console: gantt.model.addNode({...})
+</script>
+</body>
+</html>

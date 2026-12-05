@@ -1,0 +1,43 @@
+{
+  "format": "ganttscape", "version": 1,
+  "meta": { "title": "13.8 billion years", "description": "Relative time axis in Gyr since the Big Bang. Values are rounded; see sources for current estimates." },
+  "time": { "mode": "relative", "unit": "Gyr" },
+  "skin": "business", "theme": "dark",
+  "lanes": [
+    { "id": "uni", "label": "Universe" }, { "id": "gal", "label": "Galaxies & stars" },
+    { "id": "sol", "label": "Solar system" }, { "id": "life", "label": "Life on Earth" }
+  ],
+  "categories": [
+    { "id": "era", "label": "Era", "style": { "fill": "#6d5bd0", "shape": "chevron" } },
+    { "id": "proc", "label": "Process", "style": { "fill": "#2b8a8a" } },
+    { "id": "mark", "label": "Milestone", "style": { "fill": "#e0a030", "shape": "diamond" } },
+    { "id": "bio", "label": "Biology", "style": { "fill": "#3f9b50" } }
+  ],
+  "nodes": [
+    { "id": "rad", "label": "Radiation era", "start": 0, "end": 0.00005, "lane": "uni", "category": "era" },
+    { "id": "mat", "label": "Matter-dominated era", "sub": "gravity builds structure", "start": 0.00005, "end": 9.8, "lane": "uni", "category": "era" },
+    { "id": "de", "label": "Dark-energy-dominated era", "sub": "accelerating expansion", "start": 9.8, "end": 20, "lane": "uni", "category": "era" },
+    { "id": "cmb", "kind": "event", "label": "Recombination (CMB released)", "start": 0.00038, "lane": "uni", "category": "mark" },
+    { "id": "dark", "label": "Cosmic dark ages", "start": 0.00038, "end": 0.1, "lane": "gal", "category": "proc" },
+    { "id": "dawn", "label": "Cosmic dawn", "sub": "first stars & galaxies", "start": 0.1, "end": 0.5, "lane": "gal", "category": "proc" },
+    { "id": "reion", "label": "Reionization", "start": 0.15, "end": 1.0, "lane": "uni", "category": "proc" },
+    { "id": "noon", "label": "Peak star formation", "sub": "\"cosmic noon\"", "start": 2.5, "end": 5.0, "lane": "gal", "category": "proc" },
+    { "id": "mw", "label": "Milky Way thin disc", "sub": "forming since ≈ 9 Gyr ago", "start": 4.9, "end": 13.8, "lane": "gal", "category": "proc" },
+    { "id": "neb", "kind": "event", "label": "Solar nebula collapses", "start": 9.2, "lane": "sol", "category": "mark" },
+    { "id": "sun", "label": "Sun: main sequence", "sub": "≈ 10 Gyr in total", "start": 9.23, "end": 19.2, "lane": "sol", "category": "proc" },
+    { "id": "earth", "label": "Earth forms", "start": 9.23, "end": 9.3, "lane": "sol", "category": "proc" },
+    { "id": "moon", "kind": "event", "label": "Moon-forming impact", "start": 9.3, "lane": "sol", "category": "mark" },
+    { "id": "lhb", "label": "Late Heavy Bombardment (debated)", "start": 9.7, "end": 10.0, "lane": "sol", "category": "proc" },
+    { "id": "life", "label": "Life on Earth", "sub": "earliest evidence ≈ 3.5 Gyr ago", "start": 10.3, "end": 13.8, "lane": "life", "category": "bio" },
+    { "id": "goe", "kind": "event", "label": "Great Oxidation Event", "start": 11.4, "lane": "life", "category": "mark" },
+    { "id": "camb", "kind": "event", "label": "Cambrian explosion", "start": 13.261, "lane": "life", "category": "mark" },
+    { "id": "dino", "label": "Non-avian dinosaurs", "start": 13.567, "end": 13.734, "lane": "life", "category": "bio" },
+    { "id": "homo", "kind": "event", "label": "Homo sapiens", "start": 13.7997, "lane": "life", "category": "mark" }
+  ],
+  "edges": [
+    { "from": "rad", "to": "mat" }, { "from": "mat", "to": "de" }, { "from": "cmb", "to": "dark" }, { "from": "dark", "to": "dawn" },
+    { "from": "dawn", "to": "reion" }, { "from": "neb", "to": "sun" }, { "from": "neb", "to": "earth" }, { "from": "earth", "to": "moon" },
+    { "from": "moon", "to": "lhb", "label": "~0.4 Gyr" }, { "from": "lhb", "to": "life" },
+    { "from": "life", "to": "goe" }, { "from": "goe", "to": "camb", "label": "1.9 Gyr" }, { "from": "camb", "to": "dino" }, { "from": "dino", "to": "homo" }
+  ]
+}
