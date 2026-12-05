@@ -37,6 +37,7 @@
 <div id="out" role="log" aria-label="Console output"></div>
 
 <div id="more" hidden>
+  <button id="agn" title="Re-run the last input">Again</button>
   <button id="clr" title="Clear the output">Clear output</button>
   <button id="cpy" title="Copy the marked line, or all output if none is marked">Copy</button>
   <button id="rst" title="Discard all variables">Reset</button>
@@ -724,10 +725,11 @@ async function copyText(text) {
 }
 
 // ---- input history ----
-let inputHistory = [], hi = 0, draft = '';
+let inputHistory = [], hi = 0, draft = '', lastInput = '';
 try { inputHistory = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch {}
 if (!cfg.persist) inputHistory = [];
 hi = inputHistory.length;
+lastInput = inputHistory[inputHistory.length - 1] || '';
 
 function saveHistory() {
   try {
@@ -751,19 +753,30 @@ function histDown() {
   inp.focus();
 }
 
-function run() {
-  const code = inp.value.trim();
+function submit(code, clearInp) {
   if (!code) return;
+  lastInput = code;
   if (inputHistory[inputHistory.length - 1] !== code) inputHistory.push(code);
   inputHistory = inputHistory.slice(-200);
   hi = inputHistory.length;
-  draft = '';
+  if (clearInp) {
+    draft = '';
+    inp.value = '';
+  }
   saveHistory();
-  inp.value = '';
   enqueue('in', '> ' + code);
   const queuedReplay = replayP;
   replayP = queuedReplay.then(() => start(code));
   inp.focus({ preventScroll: true });
+}
+
+function run() {
+  submit(inp.value.trim(), true);
+}
+
+function again() {
+  if (!lastInput) { enqueue('warn', 'No previous input to re-run.'); return; }
+  submit(lastInput, false);
 }
 
 // ---- inline "tap again to confirm" (confirm() is unreliable in sandboxed frames) ----
@@ -781,6 +794,7 @@ function confirmTap(btn, label, fn) {
 
 // ---- wiring ----
 $('run').onclick = run;
+$('agn').onclick = again;
 $('stop').onclick = stop;
 $('hup').onclick = histUp;
 $('hdn').onclick = histDown;
@@ -798,7 +812,7 @@ $('cpy').onclick = async () => {
   setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
 };
 confirmTap($('rst'), 'Sure? Tap again', reset);
-confirmTap($('clh'), 'Sure? Tap again', () => { inputHistory = []; hi = 0; saveHistory(); });
+confirmTap($('clh'), 'Sure? Tap again', () => { inputHistory = []; hi = 0; lastInput = ''; saveHistory(); });
 
 $('optHist').checked = cfg.persist;
 $('optReplay').checked = cfg.replay;
