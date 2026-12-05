@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JS Console</title>
 <style>
-  html,body{height:100%;margin:0}
+  html,body{height:100%;height:100dvh;margin:0}
   body{display:flex;flex-direction:column;background:#111;color:#ddd;
        font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
   #out{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
   #out > div{padding:1px 4px;border-left:3px solid transparent}
-  .in{color:#8cf}.err{color:#f88}.res{color:#9e9}
+  .in{color:#8cf}.err{color:#f88}.res{color:#9e9}.warn{color:#fc6}
   #out > .mark{background:#2a2a1a;border-left-color:#fc6}
 
   #more{display:flex;gap:6px;padding:6px;border-top:1px solid #333}
@@ -17,9 +17,11 @@
 
   #bar{display:flex;flex-direction:column;gap:6px;padding:6px;border-top:1px solid #333}
   textarea{height:4em;background:#000;color:#fff;border:1px solid #444;
-           font:16px ui-monospace,Menlo,Consolas,monospace;padding:6px}
+           font:16px ui-monospace,Menlo,Consolas,monospace;padding:6px;resize:vertical}
   #btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  #btns button{height:44px;font-size:16px;color:#fff;border:0;padding:0;background:#246}
+  #btns button{height:44px;font-size:16px;color:#fff;border:0;padding:0;background:#246;
+               touch-action:manipulation;user-select:none}
+  #btns button:active{filter:brightness(1.25)}
   #run{grid-column:span 2;background:#285 !important}
   #stop{grid-column:span 2;background:#a33 !important}
   .outnav{background:#355 !important}
@@ -59,49 +61,113 @@ function workerMain() {
   Object.getOwnPropertyNames(Math).forEach(k => { if (!(k in self)) self[k] = Math[k]; });
 
   function fmt(v) {
+    if (v === undefined) return 'undefined';
+    if (v === null) return 'null';
+    if (typeof v === 'number') {
+      if (Object.is(v, -0)) return '-0';
+      if (!Number.isFinite(v)) return String(v);
+      return String(v);
+    }
     if (typeof v === 'string') return JSON.stringify(v);
     if (typeof v === 'function') return String(v);
     if (typeof v === 'bigint') return v + 'n';
-    if (v === undefined) return 'undefined';
+    if (v instanceof Error) return v.stack || `${v.name}: ${v.message}`;
+    if (ArrayBuffer.isView(v) && !(v instanceof DataView)) {
+      return `${v.constructor.name}(${v.length}) [${[...v].join(', ')}]`;
+    }
     try {
-      return JSON.stringify(v, (k, x) =>
-        typeof x === 'bigint' ? x + 'n' :
-        (x instanceof Map || x instanceof Set) ? [...x] : x, 2) ?? String(v);
-    } catch { return String(v); }
+      const seen = new WeakSet();
+      const s = JSON.stringify(v, (k, x) => {
+        if (typeof x === 'bigint') return x + 'n';
+        if (typeof x === 'number' && (Object.is(x, -0) || !Number.isFinite(x))) return String(x);
+        if (x instanceof Error) return x.stack || `${x.name}: ${x.message}`;
+        if (x instanceof Map || x instanceof Set) return [...x];
+        if (typeof x === 'object' && x !== null) {
+          if (seen.has(x)) return '[Circular]';
+          seen.add(x);
+        }
+        return x;
+      }, 2);
+      return s ?? String(v);
+    } catch {
+      return String(v);
+    }
   }
 
-  console.log = (...a) => postMessage({ t: 'log', s: a.map(x => typeof x === 'string' ? x : fmt(x)).join(' ') });
-  console.error = (...a) => postMessage({ t: 'err', s: a.map(fmt).join(' ') });
+  const formatArgs = args => args.map(x => typeof x === 'string' ? x : fmt(x)).join(' ');
+  console.log   = (...a) => postMessage({ t: 'log',  s: formatArgs(a) });
+  console.info  = (...a) => postMessage({ t: 'log',  s: formatArgs(a) });
+  console.warn  = (...a) => postMessage({ t: 'warn', s: formatArgs(a) });
+  console.error = (...a) => postMessage({ t: 'err',  s: formatArgs(a) });
+
+  self.onunhandledrejection = e => {
+    postMessage({ t: 'err', s: 'Unhandled rejection: ' + fmt(e.reason) });
+  };
+
+  // Rewrite top-level let/const to var without clobbering strings/template literals
+  function hoistDecls(src) {
+    return src.replace(
+      /`(?:\\[\s\S]|[^\\`])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\/|((?:^|[;\n])\s*)(?:let|const)(?=[\s{[])/g,
+      (m, prefix) => prefix !== undefined ? prefix + 'var' : m
+    );
+  }
 
   onmessage = async e => {
-    const code = e.data;
+    const { id, code } = e.data;
     try {
       let f = null;
-      try { f = new AsyncFunction('return (' + code + '\n)'); } catch {}
-      const r = f ? await f()
-                  : (0, eval)(code.replace(/(^|[;\n])\s*(let|const)\s/g, '$1var '));
-      postMessage({ t: 'res', s: fmt(r) });
-    } catch (err) { postMessage({ t: 'err', s: String(err) }); }
-    postMessage({ t: 'done' });
+      // 1. Try single async expression (supports top-level await & object literals)
+      try { f = new AsyncFunction('return (\n' + code + '\n)'); } catch {}
+
+      let r;
+      if (f) {
+        r = await f();
+      } else {
+        const hoisted = hoistDecls(code);
+        // 2. If code uses await across multiple statements, wrap in async IIFE
+        if (/\bawait\b/.test(hoisted)) {
+          const asyncBlock = new AsyncFunction(hoisted);
+          r = await asyncBlock();
+        } else {
+          // 3. Direct indirect eval preserves persistent globals across runs
+          r = await (0, eval)(hoisted);
+        }
+      }
+      postMessage({ t: 'res', s: fmt(r), id });
+    } catch (err) {
+      postMessage({ t: 'err', s: fmt(err), id });
+    }
+    postMessage({ t: 'done', id });
   };
 }
 
-let worker, busy = false;
+let worker, pending = 0, runId = 0;
+
 function spawn() {
   if (worker) worker.terminate();
   const url = URL.createObjectURL(new Blob(['(' + workerMain + ')()'], { type: 'text/javascript' }));
   worker = new Worker(url);
+  URL.revokeObjectURL(url);
+  pending = 0;
   worker.onmessage = e => {
-    const { t, s } = e.data;
-    if (t === 'done') busy = false; else add(t, s);
+    const { t, s, id } = e.data;
+    if (t === 'done') {
+      if (id === runId) pending = 0;
+      else pending = Math.max(0, pending - 1);
+    } else {
+      add(t, s);
+    }
   };
-  worker.onerror = e => { add('err', e.message); busy = false; };
-  busy = false;
+  worker.onerror = e => {
+    add('err', e.message || 'Worker error');
+    pending = 0;
+  };
 }
 spawn();
 
 // ---- output log with a "marked" entry ----
 let marked = null;
+const fullTexts = new WeakMap();
 
 function mark(el) {
   if (marked) marked.classList.remove('mark');
@@ -112,10 +178,14 @@ function mark(el) {
 const MAX_OUT = 500, MAX_LEN = 5000, HKEY = 'jsconsole:hist';
 
 function add(cls, text) {
-  if (text.length > MAX_LEN)
-    text = text.slice(0, MAX_LEN) + '… (' + (text.length - MAX_LEN) + ' more chars cut)';
+  const full = String(text);
+  const display = full.length > MAX_LEN
+    ? full.slice(0, MAX_LEN) + '… (' + (full.length - MAX_LEN) + ' more chars cut)'
+    : full;
   const d = document.createElement('div');
-  d.className = cls; d.textContent = text;
+  d.className = cls;
+  d.textContent = display;
+  fullTexts.set(d, full);
   out.appendChild(d);
   while (out.children.length > MAX_OUT) {
     if (out.firstChild === marked) marked = null;
@@ -125,7 +195,7 @@ function add(cls, text) {
 }
 function clearOut() { out.textContent = ''; marked = null; }
 
-// tap an output line to mark it, tap again to unmark
+// Tap an output line to mark it, tap again to unmark
 out.addEventListener('click', e => {
   const el = e.target.closest('#out > div');
   if (!el) return;
@@ -136,56 +206,64 @@ function moveMark(dir) {
   const items = out.children;
   if (!items.length) return;
   const idx = marked ? [...items].indexOf(marked) : -1;
-  let n;
-  if (idx < 0) n = items.length - 1;                       // nothing marked: start at the newest
-  else n = Math.max(0, Math.min(items.length - 1, idx + dir));
+  const n = idx < 0
+    ? items.length - 1
+    : Math.max(0, Math.min(items.length - 1, idx + dir));
   mark(items[n]);
 }
 
 function useMarked() {
   if (!marked) return;
-  let text = marked.textContent;
+  let text = fullTexts.get(marked) ?? marked.textContent;
   if (marked.classList.contains('in')) text = text.replace(/^> /, '');
   inp.setRangeText(text, inp.selectionStart, inp.selectionEnd, 'end');
+  inp.focus();
 }
 
 // ---- input history ----
-let history = [], hi = 0;
+let history = [], hi = 0, draft = '';
 try { history = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch {}
 hi = history.length;
 
 function histUp() {
-  if (!history.length) return;
-  hi = (hi - 1 + history.length) % history.length;
+  if (!history.length || hi === 0) return;
+  if (hi === history.length) draft = inp.value;
+  hi--;
   inp.value = history[hi];
+  inp.focus();
 }
 function histDown() {
-  if (!history.length) return;
-  if (hi < history.length) hi++;
-  inp.value = hi < history.length ? history[hi] : '';      // past the newest = empty input
+  if (!history.length || hi >= history.length) return;
+  hi++;
+  inp.value = hi < history.length ? history[hi] : draft;
+  inp.focus();
 }
 
 function run() {
   const code = inp.value.trim();
   if (!code) return;
-if (history[history.length - 1] !== code) history.push(code);   // skip consecutive duplicates
-history = history.slice(-200); hi = history.length;
-try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch {}  inp.value = '';
+  if (history[history.length - 1] !== code) history.push(code);
+  history = history.slice(-200);
+  hi = history.length;
+  draft = '';
+  try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
+  inp.value = '';
   add('in', '> ' + code);
   if (code === 'clear()') { clearOut(); return; }
-  busy = true;
-  worker.postMessage(code);
+  pending++;
+  worker.postMessage({ id: ++runId, code });
 }
 
 document.getElementById('run').onclick = run;
 document.getElementById('stop').onclick = () => {
-  const msg = busy
+  const msg = pending > 0
     ? 'Code is still running. Stop it and reset all variables?'
     : 'Reset all variables?';
   if (!confirm(msg)) return;
-  add('err', busy ? 'Stopped. Worker restarted, variables reset.' : 'Worker restarted, variables reset.');
+  add('err', pending > 0 ? 'Stopped. Worker restarted, variables reset.' : 'Worker restarted, variables reset.');
   spawn();
-};document.getElementById('hup').onclick = histUp;
+};
+document.getElementById('hup').onclick = histUp;
 document.getElementById('hdn').onclick = histDown;
 document.getElementById('oup').onclick = () => moveMark(-1);
 document.getElementById('odn').onclick = () => moveMark(1);
