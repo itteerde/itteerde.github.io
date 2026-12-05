@@ -17,3 +17,7 @@ Learning and teaching project.
 - [Editor](https://itteerde.github.io/dh/graphscale/editor)
 - [Repository](https://github.com/itteerde/graphscape)
 
+
+## Small Tools
+
+- [Console](/console/console.html)

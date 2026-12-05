@@ -1,0 +1,87 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS Console</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;background:#111;color:#ddd;
+       font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
+  #out{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
+  .in{color:#8cf}.err{color:#f88}.res{color:#9e9}
+  #bar{display:flex;gap:6px;padding:6px;border-top:1px solid #333}
+  textarea{flex:1;height:4em;background:#000;color:#fff;border:1px solid #444;
+           font:16px ui-monospace,Menlo,Consolas,monospace;padding:6px}
+  #btns{display:flex;flex-direction:column;gap:6px}
+  button{flex:1;font-size:16px;background:#246;color:#fff;border:0;padding:0 14px}
+</style>
+
+<div id="out"></div>
+<div id="bar">
+  <textarea id="in" autocapitalize="off" autocorrect="off" spellcheck="false"
+            placeholder="2**64, sin(PI/2), await fetch(...), x=5 …"></textarea>
+  <div id="btns"><button id="run">Run</button><button id="hist">↑</button></div>
+</div>
+
+<script>
+const out = document.getElementById('out'), inp = document.getElementById('in');
+const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+
+// Math functions as globals: sin(), sqrt(), PI, ...
+Object.getOwnPropertyNames(Math).forEach(k => { if (!(k in window)) window[k] = Math[k]; });
+window.clear = () => { out.textContent = ''; };
+
+function fmt(v) {
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (typeof v === 'function') return String(v);
+  if (typeof v === 'bigint') return v + 'n';
+  if (v === undefined) return 'undefined';
+  try {
+    return JSON.stringify(v, (k, x) =>
+      typeof x === 'bigint' ? x + 'n' :
+      (x instanceof Map || x instanceof Set) ? [...x] : x, 2) ?? String(v);
+  } catch { return String(v); }
+}
+
+function add(cls, text) {
+  const d = document.createElement('div');
+  d.className = cls; d.textContent = text;
+  out.appendChild(d); out.scrollTop = out.scrollHeight;
+}
+
+const origLog = console.log;
+console.log = (...a) => { add('log', a.map(x => typeof x === 'string' ? x : fmt(x)).join(' ')); origLog(...a); };
+console.error = (...a) => add('err', a.map(fmt).join(' '));
+addEventListener('error', e => add('err', e.message));
+addEventListener('unhandledrejection', e => add('err', String(e.reason)));
+
+let history = [], hi = 0;
+try { history = JSON.parse(localStorage.getItem('hist') || '[]'); } catch {}
+hi = history.length;
+
+async function run() {
+  const code = inp.value.trim();
+  if (!code) return;
+  history.push(code); hi = history.length;
+  try { localStorage.setItem('hist', JSON.stringify(history.slice(-200))); } catch {}
+  inp.value = '';
+  add('in', '> ' + code);
+  try {
+    let f = null;
+    try { f = new AsyncFunction('return (' + code + '\n)'); } catch {}   // expression (await allowed)
+    // statements: make let/const global-friendly by turning them into var
+    const r = f ? await f()
+                : (0, eval)(code.replace(/(^|[;\n])\s*(let|const)\s/g, '$1var '));
+    add('res', fmt(r));
+  } catch (e) { add('err', String(e)); }
+}
+
+document.getElementById('run').onclick = run;
+document.getElementById('hist').onclick = () => {
+  if (!history.length) return;
+  hi = (hi - 1 + history.length) % history.length;
+  inp.value = history[hi];
+};
+inp.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+});
+</script>

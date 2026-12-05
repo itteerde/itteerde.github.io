@@ -7,7 +7,7 @@
     "openLinks": "ctrl-click"
   },
   "links": {
-    "target": "_self",
+    "target": "self",
     "allowAbsolute": true
   },
   "camera": {
