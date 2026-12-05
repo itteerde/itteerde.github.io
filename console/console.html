@@ -8,43 +8,85 @@
        font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
   #out{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
   .in{color:#8cf}.err{color:#f88}.res{color:#9e9}
+
+  #more{display:flex;gap:6px;padding:6px;border-top:1px solid #333}
+  #more[hidden]{display:none}
+  #more button{padding:8px 14px;font-size:16px;background:#246;color:#fff;border:0}
+
   #bar{display:flex;gap:6px;padding:6px;border-top:1px solid #333}
-  textarea{flex:1;height:4em;background:#000;color:#fff;border:1px solid #444;
+  textarea{flex:1;height:5em;background:#000;color:#fff;border:1px solid #444;
            font:16px ui-monospace,Menlo,Consolas,monospace;padding:6px}
-  #btns{display:flex;flex-direction:column;gap:6px}
-  button{flex:1;font-size:16px;background:#246;color:#fff;border:0;padding:0 14px}
+  #btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #btns button{font-size:16px;background:#246;color:#fff;border:0;padding:0 14px}
 </style>
 
 <div id="out"></div>
+
+<div id="more" hidden>
+  <button id="clr">Clear</button>
+</div>
+
 <div id="bar">
   <textarea id="in" autocapitalize="off" autocorrect="off" spellcheck="false"
             placeholder="2**64, sin(PI/2), await fetch(...), x=5 …"></textarea>
   <div id="btns">
-  <button id="run">Run</button>
-  <button id="stop">Stop</button>
-  <button id="hist">↑</button>
-</div>
+    <button id="run">Run</button>
+    <button id="stop">Stop</button>
+    <button id="hist">↑</button>
+    <button id="menu">…</button>
+  </div>
 </div>
 
 <script>
 const out = document.getElementById('out'), inp = document.getElementById('in');
-const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+const more = document.getElementById('more');
 
-// Math functions as globals: sin(), sqrt(), PI, ...
-Object.getOwnPropertyNames(Math).forEach(k => { if (!(k in window)) window[k] = Math[k]; });
-window.clear = () => { out.textContent = ''; };
+// Everything inside this function runs in the worker
+function workerMain() {
+  const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+  Object.getOwnPropertyNames(Math).forEach(k => { if (!(k in self)) self[k] = Math[k]; });
 
-function fmt(v) {
-  if (typeof v === 'string') return JSON.stringify(v);
-  if (typeof v === 'function') return String(v);
-  if (typeof v === 'bigint') return v + 'n';
-  if (v === undefined) return 'undefined';
-  try {
-    return JSON.stringify(v, (k, x) =>
-      typeof x === 'bigint' ? x + 'n' :
-      (x instanceof Map || x instanceof Set) ? [...x] : x, 2) ?? String(v);
-  } catch { return String(v); }
+  function fmt(v) {
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'function') return String(v);
+    if (typeof v === 'bigint') return v + 'n';
+    if (v === undefined) return 'undefined';
+    try {
+      return JSON.stringify(v, (k, x) =>
+        typeof x === 'bigint' ? x + 'n' :
+        (x instanceof Map || x instanceof Set) ? [...x] : x, 2) ?? String(v);
+    } catch { return String(v); }
+  }
+
+  console.log = (...a) => postMessage({ t: 'log', s: a.map(x => typeof x === 'string' ? x : fmt(x)).join(' ') });
+  console.error = (...a) => postMessage({ t: 'err', s: a.map(fmt).join(' ') });
+
+  onmessage = async e => {
+    const code = e.data;
+    try {
+      let f = null;
+      try { f = new AsyncFunction('return (' + code + '\n)'); } catch {}
+      const r = f ? await f()
+                  : (0, eval)(code.replace(/(^|[;\n])\s*(let|const)\s/g, '$1var '));
+      postMessage({ t: 'res', s: fmt(r) });
+    } catch (err) { postMessage({ t: 'err', s: String(err) }); }
+    postMessage({ t: 'done' });
+  };
 }
+
+let worker, busy = false;
+function spawn() {
+  if (worker) worker.terminate();
+  const url = URL.createObjectURL(new Blob(['(' + workerMain + ')()'], { type: 'text/javascript' }));
+  worker = new Worker(url);
+  worker.onmessage = e => {
+    const { t, s } = e.data;
+    if (t === 'done') busy = false; else add(t, s);
+  };
+  worker.onerror = e => { add('err', e.message); busy = false; };
+  busy = false;
+}
+spawn();
 
 function add(cls, text) {
   const d = document.createElement('div');
@@ -52,39 +94,35 @@ function add(cls, text) {
   out.appendChild(d); out.scrollTop = out.scrollHeight;
 }
 
-const origLog = console.log;
-console.log = (...a) => { add('log', a.map(x => typeof x === 'string' ? x : fmt(x)).join(' ')); origLog(...a); };
-console.error = (...a) => add('err', a.map(fmt).join(' '));
-addEventListener('error', e => add('err', e.message));
-addEventListener('unhandledrejection', e => add('err', String(e.reason)));
-
 let history = [], hi = 0;
 try { history = JSON.parse(localStorage.getItem('hist') || '[]'); } catch {}
 hi = history.length;
 
-async function run() {
+function run() {
   const code = inp.value.trim();
   if (!code) return;
   history.push(code); hi = history.length;
   try { localStorage.setItem('hist', JSON.stringify(history.slice(-200))); } catch {}
   inp.value = '';
   add('in', '> ' + code);
-  try {
-    let f = null;
-    try { f = new AsyncFunction('return (' + code + '\n)'); } catch {}   // expression (await allowed)
-    // statements: make let/const global-friendly by turning them into var
-    const r = f ? await f()
-                : (0, eval)(code.replace(/(^|[;\n])\s*(let|const)\s/g, '$1var '));
-    add('res', fmt(r));
-  } catch (e) { add('err', String(e)); }
+  if (code === 'clear()') { out.textContent = ''; return; }
+  busy = true;
+  worker.postMessage(code);
 }
 
 document.getElementById('run').onclick = run;
+document.getElementById('stop').onclick = () => {
+  add('err', busy ? 'Stopped. Worker restarted, variables reset.' : 'Worker restarted, variables reset.');
+  spawn();
+};
 document.getElementById('hist').onclick = () => {
   if (!history.length) return;
   hi = (hi - 1 + history.length) % history.length;
   inp.value = history[hi];
 };
+document.getElementById('menu').onclick = () => { more.hidden = !more.hidden; };
+document.getElementById('clr').onclick = () => { out.textContent = ''; };
+
 inp.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
 });
