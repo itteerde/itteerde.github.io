@@ -109,12 +109,20 @@ function mark(el) {
   if (el) { el.classList.add('mark'); el.scrollIntoView({ block: 'nearest' }); }
 }
 
+const MAX_OUT = 500, MAX_LEN = 5000, HKEY = 'jsconsole:hist';
+
 function add(cls, text) {
+  if (text.length > MAX_LEN)
+    text = text.slice(0, MAX_LEN) + '… (' + (text.length - MAX_LEN) + ' more chars cut)';
   const d = document.createElement('div');
   d.className = cls; d.textContent = text;
-  out.appendChild(d); out.scrollTop = out.scrollHeight;
+  out.appendChild(d);
+  while (out.children.length > MAX_OUT) {
+    if (out.firstChild === marked) marked = null;
+    out.removeChild(out.firstChild);
+  }
+  out.scrollTop = out.scrollHeight;
 }
-
 function clearOut() { out.textContent = ''; marked = null; }
 
 // tap an output line to mark it, tap again to unmark
@@ -143,7 +151,7 @@ function useMarked() {
 
 // ---- input history ----
 let history = [], hi = 0;
-try { history = JSON.parse(localStorage.getItem('hist') || '[]'); } catch {}
+try { history = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch {}
 hi = history.length;
 
 function histUp() {
@@ -160,9 +168,9 @@ function histDown() {
 function run() {
   const code = inp.value.trim();
   if (!code) return;
-  history.push(code); hi = history.length;
-  try { localStorage.setItem('hist', JSON.stringify(history.slice(-200))); } catch {}
-  inp.value = '';
+if (history[history.length - 1] !== code) history.push(code);   // skip consecutive duplicates
+history = history.slice(-200); hi = history.length;
+try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch {}  inp.value = '';
   add('in', '> ' + code);
   if (code === 'clear()') { clearOut(); return; }
   busy = true;
