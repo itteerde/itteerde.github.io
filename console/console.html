@@ -7,17 +7,23 @@
   body{display:flex;flex-direction:column;background:#111;color:#ddd;
        font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
   #out{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
+  #out > div{padding:1px 4px;border-left:3px solid transparent}
   .in{color:#8cf}.err{color:#f88}.res{color:#9e9}
+  #out > .mark{background:#2a2a1a;border-left-color:#fc6}
 
   #more{display:flex;gap:6px;padding:6px;border-top:1px solid #333}
   #more[hidden]{display:none}
   #more button{padding:8px 14px;font-size:16px;background:#246;color:#fff;border:0}
 
-  #bar{display:flex;gap:6px;padding:6px;border-top:1px solid #333}
-  textarea{flex:1;height:5em;background:#000;color:#fff;border:1px solid #444;
+  #bar{display:flex;flex-direction:column;gap:6px;padding:6px;border-top:1px solid #333}
+  textarea{height:4em;background:#000;color:#fff;border:1px solid #444;
            font:16px ui-monospace,Menlo,Consolas,monospace;padding:6px}
-  #btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #btns button{font-size:16px;background:#246;color:#fff;border:0;padding:0 14px}
+  #btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  #btns button{height:44px;font-size:16px;color:#fff;border:0;padding:0;background:#246}
+  #run{grid-column:span 2;background:#285 !important}
+  #stop{grid-column:span 2;background:#a33 !important}
+  .outnav{background:#355 !important}
+  #use{background:#763 !important}
 </style>
 
 <div id="out"></div>
@@ -30,10 +36,16 @@
   <textarea id="in" autocapitalize="off" autocorrect="off" spellcheck="false"
             placeholder="2**64, sin(PI/2), await fetch(...), x=5 …"></textarea>
   <div id="btns">
+    <!-- row 1 -->
     <button id="run">Run</button>
     <button id="stop">Stop</button>
-    <button id="hist">↑</button>
     <button id="menu">…</button>
+    <!-- row 2: input history | output navigation | copy marked -->
+    <button id="hup">↑</button>
+    <button id="hdn">↓</button>
+    <button id="oup" class="outnav">▲</button>
+    <button id="odn" class="outnav">▼</button>
+    <button id="use">→In</button>
   </div>
 </div>
 
@@ -88,15 +100,62 @@ function spawn() {
 }
 spawn();
 
+// ---- output log with a "marked" entry ----
+let marked = null;
+
+function mark(el) {
+  if (marked) marked.classList.remove('mark');
+  marked = el;
+  if (el) { el.classList.add('mark'); el.scrollIntoView({ block: 'nearest' }); }
+}
+
 function add(cls, text) {
   const d = document.createElement('div');
   d.className = cls; d.textContent = text;
   out.appendChild(d); out.scrollTop = out.scrollHeight;
 }
 
+function clearOut() { out.textContent = ''; marked = null; }
+
+// tap an output line to mark it, tap again to unmark
+out.addEventListener('click', e => {
+  const el = e.target.closest('#out > div');
+  if (!el) return;
+  mark(el === marked ? null : el);
+});
+
+function moveMark(dir) {
+  const items = out.children;
+  if (!items.length) return;
+  const idx = marked ? [...items].indexOf(marked) : -1;
+  let n;
+  if (idx < 0) n = items.length - 1;                       // nothing marked: start at the newest
+  else n = Math.max(0, Math.min(items.length - 1, idx + dir));
+  mark(items[n]);
+}
+
+function useMarked() {
+  if (!marked) return;
+  let text = marked.textContent;
+  if (marked.classList.contains('in')) text = text.replace(/^> /, '');
+  inp.setRangeText(text, inp.selectionStart, inp.selectionEnd, 'end');
+}
+
+// ---- input history ----
 let history = [], hi = 0;
 try { history = JSON.parse(localStorage.getItem('hist') || '[]'); } catch {}
 hi = history.length;
+
+function histUp() {
+  if (!history.length) return;
+  hi = (hi - 1 + history.length) % history.length;
+  inp.value = history[hi];
+}
+function histDown() {
+  if (!history.length) return;
+  if (hi < history.length) hi++;
+  inp.value = hi < history.length ? history[hi] : '';      // past the newest = empty input
+}
 
 function run() {
   const code = inp.value.trim();
@@ -105,7 +164,7 @@ function run() {
   try { localStorage.setItem('hist', JSON.stringify(history.slice(-200))); } catch {}
   inp.value = '';
   add('in', '> ' + code);
-  if (code === 'clear()') { out.textContent = ''; return; }
+  if (code === 'clear()') { clearOut(); return; }
   busy = true;
   worker.postMessage(code);
 }
@@ -115,13 +174,13 @@ document.getElementById('stop').onclick = () => {
   add('err', busy ? 'Stopped. Worker restarted, variables reset.' : 'Worker restarted, variables reset.');
   spawn();
 };
-document.getElementById('hist').onclick = () => {
-  if (!history.length) return;
-  hi = (hi - 1 + history.length) % history.length;
-  inp.value = history[hi];
-};
+document.getElementById('hup').onclick = histUp;
+document.getElementById('hdn').onclick = histDown;
+document.getElementById('oup').onclick = () => moveMark(-1);
+document.getElementById('odn').onclick = () => moveMark(1);
+document.getElementById('use').onclick = useMarked;
 document.getElementById('menu').onclick = () => { more.hidden = !more.hidden; };
-document.getElementById('clr').onclick = () => { out.textContent = ''; };
+document.getElementById('clr').onclick = clearOut;
 
 inp.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
