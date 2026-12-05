@@ -767,7 +767,7 @@ function submit(code, clearInp) {
   enqueue('in', '> ' + code);
   const queuedReplay = replayP;
   replayP = queuedReplay.then(() => start(code));
-  inp.focus({ preventScroll: true });
+  inp.blur();
 }
 
 function run() {
@@ -819,8 +819,8 @@ $('optReplay').checked = cfg.replay;
 $('optHist').onchange = e => { cfg.persist = e.target.checked; saveCfg(); saveHistory(); };
 $('optReplay').onchange = e => { cfg.replay = e.target.checked; saveCfg(); };
 
-// keep the keyboard / focus in the textarea when pressing buttons
-document.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+// keep focus in the textarea only when editing/navigating input
+['hup', 'hdn', 'use'].forEach(id => $(id).addEventListener('mousedown', e => e.preventDefault()));
 
 inp.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
