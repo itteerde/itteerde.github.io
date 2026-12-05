@@ -436,7 +436,8 @@
       "z": 326.1242672125573,
       "group": "Nowhere",
       "color": "#DB8000",
-      "id": "n28"
+      "id": "n28",
+      "url": "../journals/session-036.html"
     },
     {
       "label": "Fomorians",
@@ -453,7 +454,7 @@
       "y": -155.50890512634533,
       "z": 243.76114635536382,
       "group": "Nowhere",
-      "url": "../journals/session-036.html",
+      "url": "../journals/session-036.html#arrangingDinner",
       "color": "#DB8000",
       "id": "n10"
     },
@@ -464,7 +465,8 @@
       "z": 330.7947905382757,
       "group": "Nowhere",
       "color": "#DB8000",
-      "id": "n19"
+      "id": "n19",
+      "url": "../journals/session-036.html#arrangingDinner"
     },
     {
       "label": "John\n",
@@ -492,7 +494,7 @@
       "y": -166.73193733215388,
       "z": 240.59903478676625,
       "group": "Dead",
-      "url": "../journals/session-036.html",
+      "url": "../journals/session-036.html#pitFighting",
       "color": "#c4c4c4",
       "id": "n50"
     }
