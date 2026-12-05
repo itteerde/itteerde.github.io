@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>JS Console</title>
 <style>
-  html,body{height:100%;height:100dvh;margin:0}
-  body{display:flex;flex-direction:column;background:#111;color:#ddd;
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{position:fixed;inset:0;display:flex;flex-direction:column;background:#111;color:#ddd;
        font:15px/1.4 ui-monospace,Menlo,Consolas,monospace}
-  #out{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
+  #out{flex:1;min-height:0;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word}
   #out > div{padding:1px 4px;border-left:3px solid transparent}
   .in{color:#8cf}.err{color:#f88}.res{color:#9e9}.warn{color:#fc6}.und{color:#888}
   #out > .mark{background:#2a2a1a;border-left-color:#fc6}
@@ -30,6 +30,10 @@
   #stop{grid-column:span 2;background:#a33 !important}
   .outnav{background:#355 !important}
   #use{background:#763 !important}
+
+  body.kb-open textarea{height:2.8em}
+  body.kb-open #status:empty{display:none}
+  body.kb-open #btns button{height:38px}
 </style>
 </head>
 <body>
@@ -801,7 +805,7 @@ $('hdn').onclick = histDown;
 $('oup').onclick = () => moveMark(-1);
 $('odn').onclick = () => moveMark(1);
 $('use').onclick = useMarked;
-$('menu').onclick = () => { more.hidden = !more.hidden; };
+$('menu').onclick = () => { more.hidden = !more.hidden; syncViewport(); };
 $('clr').onclick = clearOut;
 $('cpy').onclick = async () => {
   const text = marked
@@ -832,6 +836,32 @@ inp.addEventListener('keydown', e => {
     e.preventDefault(); histDown();
   }
 });
+
+// ---- keep layout fitted to visual viewport when mobile keyboard opens ----
+function syncViewport() {
+  const vv = window.visualViewport;
+  const h = vv ? vv.height : window.innerHeight;
+  const wasAtBottom = out.scrollHeight - out.scrollTop - out.clientHeight < 60;
+
+  document.body.style.height = h + 'px';
+  if (vv) window.scrollTo(0, 0);
+
+  const kbOpen = vv ? (window.innerHeight - vv.height > 120) : (document.activeElement === inp);
+  document.body.classList.toggle('kb-open', kbOpen);
+
+  if (wasAtBottom || document.activeElement === inp) {
+    out.scrollTop = out.scrollHeight;
+  }
+}
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewport);
+  window.visualViewport.addEventListener('scroll', () => window.scrollTo(0, 0));
+}
+window.addEventListener('resize', syncViewport);
+inp.addEventListener('focus', () => setTimeout(syncViewport, 50));
+inp.addEventListener('blur', () => setTimeout(syncViewport, 50));
+syncViewport();
 
 spawn();
 </script>
