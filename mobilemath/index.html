@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f1419">
+<meta name="color-scheme" content="dark light">
+<title>MobileMath</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main>
+
+    <!-- ============ REPL ============ -->
+    <section id="tab-repl" class="tab on">
+      <header class="bar">
+        <h1>REPL</h1>
+        <span class="grow"></span>
+        <button class="chip" id="repl-mode" title="Switch between math.js expressions and JavaScript">math</button>
+        <button class="ibtn" id="repl-fn" aria-label="Function reference"><span class="glyph">ƒ</span></button>
+        <button class="ibtn" id="repl-reset" aria-label="Clear tape and variables"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+        <button class="ibtn" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      </header>
+      <div id="tape" class="tape" aria-live="polite"></div>
+      <div class="composer">
+        <textarea id="repl-input" rows="1" enterkeyhint="go" placeholder="2^10, sqrt(2), x = 3 …"
+          autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        <button class="run" id="repl-run" aria-label="Evaluate">=</button>
+      </div>
+      <div class="keys" id="keys-repl"></div>
+    </section>
+
+    <!-- ============ PROGRAMS ============ -->
+    <section id="tab-prog" class="tab">
+
+      <div id="prog-list" class="view">
+        <header class="bar">
+          <h1>Programs</h1>
+          <span class="grow"></span>
+          <button class="ibtn" id="prog-import" aria-label="Import"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></button>
+          <button class="ibtn" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+        </header>
+        <div class="search"><input id="prog-q" type="search" placeholder="Search programs" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div id="prog-items" class="items"></div>
+        <footer class="backup" id="backup-note"></footer>
+        <button class="fab" id="prog-new" aria-label="New program"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+
+      <div id="prog-edit" class="view" hidden>
+        <header class="bar">
+          <button class="ibtn" id="ed-back" aria-label="Back to list"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <input id="ed-name" class="name" type="text" aria-label="Program name" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <i class="dot" id="ed-dot" title="saved"></i>
+          <button class="ibtn go" id="ed-run" aria-label="Run"><svg viewBox="0 0 24 24" class="fill"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+          <button class="ibtn" id="ed-menu" aria-label="More"><svg viewBox="0 0 24 24" class="fill"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button>
+        </header>
+        <div class="seg" id="ed-seg" role="tablist">
+          <button data-pane="code" class="on">Code</button>
+          <button data-pane="out">Output</button>
+          <span class="status" id="ed-status"></span>
+        </div>
+        <div class="split" data-pane="code" id="ed-split">
+          <div class="pane" id="pane-code">
+            <textarea id="ed-code" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="soft"
+              placeholder="// JavaScript with math.js. Use print(...) to show output.&#10;print(sqrt(2))"></textarea>
+            <div class="keys" id="keys-ed"></div>
+          </div>
+          <div class="pane" id="pane-out">
+            <div class="outhead"><span>Output</span><span class="grow"></span>
+              <button class="txt" id="out-copy">Copy</button><button class="txt" id="out-clear">Clear</button></div>
+            <div id="out" class="out"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabs">
+    <button data-tab="repl" class="on"><svg viewBox="0 0 24 24"><path d="M5 8l4 4-4 4M12 17h7"/></svg>REPL</button>
+    <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M9 6L4 12l5 6M15 6l5 6-5 6"/></svg>Programs</button>
+  </nav>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="scrim"></div>
+    <div class="card" role="dialog" aria-modal="true">
+      <div class="sheet-head"><h2 id="sheet-title"></h2><button class="ibtn" id="sheet-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <input type="file" id="file-in" accept=".js,.mjs,.json,.txt,text/javascript,application/json,text/plain" multiple hidden>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
