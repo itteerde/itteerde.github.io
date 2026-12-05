@@ -171,10 +171,13 @@ function run() {
 
 document.getElementById('run').onclick = run;
 document.getElementById('stop').onclick = () => {
+  const msg = busy
+    ? 'Code is still running. Stop it and reset all variables?'
+    : 'Reset all variables?';
+  if (!confirm(msg)) return;
   add('err', busy ? 'Stopped. Worker restarted, variables reset.' : 'Worker restarted, variables reset.');
   spawn();
-};
-document.getElementById('hup').onclick = histUp;
+};document.getElementById('hup').onclick = histUp;
 document.getElementById('hdn').onclick = histDown;
 document.getElementById('oup').onclick = () => moveMark(-1);
 document.getElementById('odn').onclick = () => moveMark(1);
