@@ -23,6 +23,7 @@
         <button class="chip" id="repl-mode" title="Switch between math.js expressions and JavaScript">math</button>
         <button class="ibtn" id="repl-fn" aria-label="Function reference"><span class="glyph">ƒ</span></button>
         <button class="ibtn" id="repl-reset" aria-label="Clear tape and variables"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+        <button class="ibtn" data-help aria-label="Help"><span class="glyph" style="font-style:normal;font-family:var(--ui);font-weight:700">?</span></button>
         <button class="ibtn" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
       </header>
       <div id="tape" class="tape" aria-live="polite"></div>
@@ -41,13 +42,26 @@
         <header class="bar">
           <h1>Programs</h1>
           <span class="grow"></span>
+          <button class="txt" id="prog-examples-btn">Examples</button>
           <button class="ibtn" id="prog-import" aria-label="Import"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></button>
+          <button class="ibtn" data-help aria-label="Help"><span class="glyph" style="font-style:normal;font-family:var(--ui);font-weight:700">?</span></button>
           <button class="ibtn" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
         </header>
         <div class="search"><input id="prog-q" type="search" placeholder="Search programs" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <div id="prog-items" class="items"></div>
         <footer class="backup" id="backup-note"></footer>
         <button class="fab" id="prog-new" aria-label="New program"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+
+      <div id="prog-examples" class="view" hidden>
+        <header class="bar">
+          <button class="ibtn" id="ex-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h1>Examples</h1>
+          <span class="grow"></span>
+          <button class="ibtn" data-help aria-label="Help"><span class="glyph" style="font-style:normal;font-family:var(--ui);font-weight:700">?</span></button>
+        </header>
+        <div class="search"><input id="ex-q" type="search" placeholder="Search examples" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div id="ex-items" class="items"></div>
       </div>
 
       <div id="prog-edit" class="view" hidden>
@@ -64,6 +78,7 @@
           <button data-pane="plots" id="ed-plots-btn">Plots</button>
           <span class="status" id="ed-status"></span>
         </div>
+        <div class="banner" id="ed-banner" hidden><span>Example · read-only</span><span class="grow"></span><button class="btn pri" id="ed-copy" type="button">Save a copy</button></div>
         <div class="split" data-pane="code" id="ed-split">
           <div class="pane" id="pane-code">
             <textarea id="ed-code" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="soft"
@@ -85,6 +100,7 @@
         <h1>Plots</h1>
         <span class="grow"></span>
         <button class="txt" id="plots-clear">Clear all</button>
+        <button class="ibtn" data-help aria-label="Help"><span class="glyph" style="font-style:normal;font-family:var(--ui);font-weight:700">?</span></button>
         <button class="ibtn" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
       </header>
       <div id="plots-list" class="plots"></div>
@@ -107,7 +123,10 @@
   <div id="toast" class="toast" hidden></div>
   <input type="file" id="file-in" accept=".js,.mjs,.json,.txt,text/javascript,application/json,text/plain" multiple hidden>
 </div>
+<script src="docs.js"></script>
+<script src="examples.js"></script>
 <script src="plotview.js"></script>
+<script src="helpview.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

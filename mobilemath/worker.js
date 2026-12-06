@@ -82,6 +82,10 @@ const PLOT = self.makePlotAPI(M, {
   emit: (pid, scene) => postMessage({ t: 'plot', id: cur, pid, scene }),
   unplot: pids => postMessage({ t: 'unplot', id: cur, pids })
 });
+PLOT.help = function help(x) {
+  const name = typeof x === 'string' ? x : (typeof x === 'function' ? (Object.keys(M).find(k => M[k] === x) || x.name) : '');
+  postMessage({ t: 'help', id: cur, name: String(name || '') });
+};
 
 /* ---------- configuration ---------- */
 function applyCfg(c) {

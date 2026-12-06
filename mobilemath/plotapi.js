@@ -36,6 +36,7 @@ self.makePlotAPI = function (M, host) {
   function normOpts(o) {
     const r = {}; if (!isOptObj(o)) return r;
     for (const k of Object.keys(o)) r[lower1(k)] = plain(o[k]);
+    if (r.parameters && !r.scope) r.scope = plain(r.parameters);
     return r;
   }
   const str = v => (typeof v === 'string' ? v.toLowerCase() : v);
@@ -596,7 +597,8 @@ self.makePlotAPI = function (M, host) {
     data = plain(data);
     if (!Array.isArray(data) || !data.length) throw new TypeError(fname + ': expected a 2D array of values');
     const rows = data.map(r => plain(r));
-    const isTriple = !vec && rows.every(r => Array.isArray(r) && r.length === 3 && !isSeq(plain(r[0])));
+    const fmt0 = str(o.dataFormat);
+    const isTriple = !vec && fmt0 !== 'grid' && (fmt0 === 'points' || rows.every(r => Array.isArray(r) && r.length === 3 && !isSeq(plain(r[0]))));
     if (isTriple) return gridFromTriples(rows, o, fname);
     if (!rows.every(Array.isArray)) throw new TypeError(fname + ': expected an array of rows');
     const ny = rows.length, nx = Math.max(...rows.map(r => r.length));
@@ -691,6 +693,14 @@ self.makePlotAPI = function (M, host) {
     contourPlot: contourFamily('contourPlot', true), densityPlot: densityFamily('densityPlot'), regionPlot, vectorPlot, streamPlot,
     listContourPlot: listContour('listContourPlot', true), listDensityPlot: listDensity, listVectorPlot, listStreamPlot,
   };
+  // errors point to the documentation
+  for (const k of Object.keys(api)) {
+    const f = api[k];
+    api[k] = function (...a) {
+      try { return f.apply(this, a); }
+      catch (e) { if (e && typeof e.message === 'string' && !e.__mm) { e.message += '  (see help("' + k + '"))'; e.__mm = 1; } throw e; }
+    };
+  }
   // Wolfram-style capitalised aliases (Plot, ListPlot, Histogram, Show …) cost nothing
   for (const k of Object.keys(api)) api[k[0].toUpperCase() + k.slice(1)] = api[k];
   api.Plot3D = api.ListPlot3D = () => { throw new Error('3D plots are not available yet'); };

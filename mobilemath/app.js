@@ -152,6 +152,7 @@ function insert(ta, text) {
   if (!ok) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
 }
 function insertKey(ta, k) {
+  if (ta.readOnly) return;
   ta.focus({ preventScroll: true });
   const s = ta.selectionStart, e = ta.selectionEnd;
   let text = k.t, back = k.back || 0;
@@ -280,7 +281,7 @@ function getDocs() {
   docsWait = new Promise(res => { docsResolve = l => { docsCache = l; docsWait = null; res(l); }; ensureRepl().postMessage({ t: 'docs' }); });
   return docsWait;
 }
-async function openFunctions(ta) {
+async function openFunctions(ta, pre) {
   const list = h('div'), q = h('input', { type: 'text', placeholder: 'Search 230+ functions…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const wrap = h('div', {}, h('div', { class: 'fnq' }, q), list);
   openSheet('Functions', wrap);
@@ -308,7 +309,8 @@ async function openFunctions(ta) {
   };
   q.addEventListener('input', render);
   render();
-  setTimeout(() => q.focus(), 80);
+  const hit = pre && docs.find(d => d.n === pre);
+  if (hit) detail(hit); else setTimeout(() => q.focus(), 80);
 }
 
 /* =====================================================================
@@ -366,6 +368,7 @@ function onReplMsg(e) {
   if (m.t === 'docs') { if (docsResolve) docsResolve(m.list); return; }
   if (m.t === 'plot') { PlotView.add('repl', 'REPL', m.pid, m.scene); if (replBusy && m.id === replBusy.id) replBusy.plots = (replBusy.plots || 0) + 1; return; }
   if (m.t === 'unplot') { PlotView.remove('repl', m.pids); return; }
+  if (m.t === 'help') { showHelpFor(m.name); return; }
   const b = replBusy; if (!b || m.id !== b.id) return;
   if (m.t === 'out') stickBottom(() => { for (const [k, t] of m.items) { if (k === 'result' || k === 'error') addResult(b, k, t); else addLog(b.ent, k, t); } });
   else if (m.t === 'clear') { const l = $('.logs', b.ent); l.textContent = ''; l.hidden = true; }
@@ -396,6 +399,8 @@ function replSubmit() {
   inputHist = inputHist.slice(-100); histIdx = -1;
   inp.value = ''; autosize();
   if (code.trim() === ':clear') { clearTape(); return; }
+  const hm = code.trim().match(/^:help(?:\s+(\S+))?$/);
+  if (hm && (!hm[1] || MM_DOCS.find(hm[1]))) { MMHelp.open(hm[1] ? MM_DOCS.find(hm[1]).id : undefined); return; }
   const ent = makeEntry(code, mode);
   const e0 = $('.empty', tape); if (e0) e0.remove();
   tape.append(ent); tape.scrollTop = tape.scrollHeight;
@@ -455,7 +460,8 @@ $('#repl-reset').addEventListener('click', () => showMenu('REPL', [
    programs
    ===================================================================== */
 let programs = [], curId = null;
-const byId = id => programs.find(p => p.id === id);
+let ex = null, editorFrom = 'list';
+const byId = id => (ex && ex.id === id ? ex : programs.find(p => p.id === id));
 const ed = $('#ed-code'), nameIn = $('#ed-name');
 const editorOpen = () => !$('#prog-edit').hidden;
 
@@ -476,7 +482,7 @@ function renderList() {
   const q = $('#prog-q').value.trim().toLowerCase(), box = $('#prog-items');
   const list = programs.filter(p => !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
   box.textContent = '';
-  if (!list.length) box.append(h('div', { class: 'none', text: programs.length ? 'No match.' : 'No programs yet. Tap + to write one.' }));
+  if (!list.length) box.append(h('div', { class: 'none', text: programs.length ? 'No match.' : 'No programs yet. Tap + to write one, or open Examples above.' }));
   for (const p of list) box.append(h('div', { class: 'row' },
     h('button', { class: 'main', type: 'button', onclick: () => openProgram(p.id) },
       h('div', { class: 't', text: p.name || 'Untitled' }), h('div', { class: 's', text: preview(p.code) }), h('div', { class: 'when', text: ago(p.updated) })),
@@ -497,7 +503,7 @@ let saveT = null, dirty = false;
 function markDirty() { dirty = true; $('#ed-dot').classList.add('dirty'); clearTimeout(saveT); saveT = setTimeout(flushSave, 600); }
 async function flushSave() {
   clearTimeout(saveT); if (!dirty) return;
-  const p = byId(curId); if (!p) { dirty = false; return; }
+  const p = byId(curId); if (!p || p.readonly) { dirty = false; return; }
   dirty = false;
   try { await DB.put({ ...p }); if (!dirty) $('#ed-dot').classList.remove('dirty'); }
   catch (e) { dirty = true; toast('Could not save – storage full?', null, 4000); }
@@ -514,24 +520,57 @@ function setPane(p) {
   $$('#ed-seg button').forEach(b => b.classList.toggle('on', b.dataset.pane === p));
   if (p === 'out' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
-function openProgram(id, focus) {
-  const p = byId(id); if (!p) return;
-  curId = id; dirty = false; $('#ed-dot').classList.remove('dirty');
+function showInEditor(p) {
+  curId = p.id; dirty = false; $('#ed-dot').classList.remove('dirty');
   nameIn.value = p.name; ed.value = p.code;
-  clearOut(); setStatus('');
-  $('#prog-list').hidden = true; $('#prog-edit').hidden = false;
-  setPane('code'); pushView('edit'); updatePlotsBtn();
+  const ro = !!p.readonly;
+  ed.readOnly = ro; nameIn.readOnly = ro; $('#ed-banner').hidden = !ro; $('#prog-edit').classList.toggle('ro', ro);
+  clearOut(); setStatus(''); updatePlotsBtn();
   ed.scrollTop = 0; ed.setSelectionRange(0, 0);
-  if (focus) setTimeout(() => ed.focus(), 60);
+}
+function openProgram(id, focus, from) {
+  const p = byId(id); if (!p) return;
+  editorFrom = from || 'list';
+  showInEditor(p);
+  $('#prog-list').hidden = true; $('#prog-examples').hidden = true; $('#prog-edit').hidden = false;
+  setPane('code'); pushView('edit');
+  if (focus && !p.readonly) setTimeout(() => ed.focus(), 60);
 }
 function closeEditor(fromPop) {
   if (!editorOpen()) return;
   if (run) stopRun('Stopped');
   flushSave();
-  $('#prog-edit').hidden = true; $('#prog-list').hidden = false; curId = null;
-  renderList();
+  $('#prog-edit').hidden = true; curId = null; ex = null;
+  if (editorFrom === 'examples') $('#prog-examples').hidden = false;
+  else { $('#prog-list').hidden = false; renderList(); }
   if (!fromPop) popView('edit');
 }
+
+/* ---- bundled examples (read-only) ---- */
+const exView = () => $('#prog-examples'), examplesOpen = () => !exView().hidden;
+function renderExamples() {
+  const q = $('#ex-q').value.trim().toLowerCase(), box = $('#ex-items'); let any = false;
+  box.textContent = '';
+  for (const c of MM_EXAMPLES) {
+    const items = c.items.filter(it => !q || (it.name + ' ' + it.desc + ' ' + c.cat + ' ' + it.code).toLowerCase().includes(q));
+    if (!items.length) continue; any = true;
+    box.append(h('div', { class: 'exhead' }, c.cat, h('small', { text: c.blurb })));
+    for (const it of items) box.append(h('button', { class: 'exrow', type: 'button', onclick: () => openExample(it) }, h('b', { text: it.name }), h('span', { text: it.desc })));
+  }
+  if (!any) box.append(h('div', { class: 'none', text: 'No match.' }));
+}
+function openExamples() { renderExamples(); $('#prog-list').hidden = true; exView().hidden = false; pushView('examples'); }
+function closeExamples(fromPop) { if (!examplesOpen()) return; exView().hidden = true; $('#prog-list').hidden = false; renderList(); if (!fromPop) popView('examples'); }
+function openExample(it) { ex = { id: 'ex:' + it.id, name: it.name, code: it.code, readonly: true }; openProgram(ex.id, false, 'examples'); }
+async function saveCopy() {
+  const src = byId(curId); if (!src || !src.readonly) return;
+  const p = await addProgram(src.name, src.code); ex = null; showInEditor(p); renderList();
+  toast('Saved “' + p.name + '” to Programs – you can edit it now');
+}
+$('#prog-examples-btn').addEventListener('click', openExamples);
+$('#ex-back').addEventListener('click', () => closeExamples());
+$('#ex-q').addEventListener('input', renderExamples);
+$('#ed-copy').addEventListener('click', saveCopy);
 $('#ed-back').addEventListener('click', () => closeEditor());
 $('#prog-new').addEventListener('click', async () => { const p = await addProgram('Untitled', ''); renderList(); openProgram(p.id, true); });
 $('#prog-q').addEventListener('input', renderList);
@@ -596,6 +635,7 @@ function runProgram() {
     if (m.t === 'out') appendOut(m.items);
     else if (m.t === 'plot') { PlotView.add(gkey, p.name || 'Program', m.pid, m.scene); r.plots++; updatePlotsBtn(); }
     else if (m.t === 'unplot') { PlotView.remove(gkey, m.pids); updatePlotsBtn(); }
+    else if (m.t === 'help') showHelpFor(m.name);
     else if (m.t === 'clear') clearOut();
     else if (m.t === 'done') finishRun(r, m);
   };
@@ -635,6 +675,11 @@ $('#out-copy').addEventListener('click', () => outLines.length ? copyText(outLin
 
 /* ---- per-program menu ---- */
 function programMenu(p) {
+  if (p.readonly) {
+    showMenu(p.name, [{ label: 'Save a copy', sub: 'Adds it to Programs so you can edit it', fn: async () => { closeSheet(); await saveCopy(); } },
+      { label: 'Copy code', fn: () => { copyText(p.code, 'Code copied'); closeSheet(); } }]);
+    return;
+  }
   showMenu(p.name || 'Untitled', [
     { label: 'Rename', fn: async () => {
         if (editorOpen() && curId === p.id) { closeSheet(); setTimeout(() => { nameIn.focus(); nameIn.select(); }, 150); return; }
@@ -718,8 +763,10 @@ async function openSettings() {
     h('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:0' },
       h('button', { class: 'btn', text: 'Export all', onclick: exportAll }),
       h('button', { class: 'btn', text: 'Import…', onclick: () => fileIn.click() })),
-    h('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:-4px' },
-      h('button', { class: 'btn', text: 'Add example programs', onclick: async () => { const n = await addSeeds([...SEEDS, ...PLOT_SEEDS, ...FIELD_SEEDS]); renderList(); toast(n ? n + ' examples added' : 'All examples are already there'); } })),
+    h('p', { class: 'note', text: 'Help' }),
+    h('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:0' },
+      h('button', { class: 'btn', text: 'Open help', onclick: () => { closeSheet(); setTimeout(() => MMHelp.open(), 300); } }),
+      h('button', { class: 'btn', text: 'Browse examples', onclick: () => { closeSheet(); setTimeout(() => { setTab('prog'); if (!editorOpen() && !examplesOpen()) openExamples(); }, 300); } })),
     persist,
     h('p', { class: 'note', text: 'Programs live only in this browser on this device. Export a backup now and then – clearing Chrome’s site data would delete them. ' +
       (mathVersion ? 'math.js ' + mathVersion + '.' : '') }));
@@ -746,14 +793,16 @@ function setTab(t) {
 }
 $$('#tabs button').forEach(b => b.addEventListener('click', () => {
   const t = b.dataset.tab;
-  if (t === 'prog' && b.classList.contains('on') && editorOpen()) { closeEditor(); return; }
+  if (t === 'prog' && b.classList.contains('on') && (editorOpen() || examplesOpen())) { if (editorOpen()) closeEditor(); else closeExamples(); return; }
   setTab(t);
 }));
 addEventListener('popstate', () => {
   if (popGuard > 0) { popGuard--; return; }
   if (!sheetEl.hidden) closeSheet(true);
+  else if (MMHelp.isOpen()) MMHelp.close(true);
   else if (PlotView.viewerOpen()) PlotView.closeViewer(true);
   else if (editorOpen()) closeEditor(true);
+  else if (examplesOpen()) closeExamples(true);
 });
 
 $('#plots-clear').addEventListener('click', () => PlotView.clearAll());
@@ -772,184 +821,21 @@ if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit)
 addEventListener('resize', fit); addEventListener('orientationchange', () => { maxH = 0; setTimeout(fit, 200); });
 
 /* =====================================================================
-   seed programs (first launch only)
+   help integration
    ===================================================================== */
-const SEEDS = [
-['Welcome', `// Welcome to MobileMath
-// • Every math.js function is available by name: sqrt, det, matrix, derivative …
-// • print(...) writes to the Output tab; "return value" shows a result.
-// • include("other program") loads a saved program that sets exports.xyz = …
-// • await sleep(500) pauses. Tap ƒ for the function list.
-
-print(format(pi, { precision: 10 }));
-print(evaluate('5 cm to inch'));
-return unit('2 hours').to('minutes');
-`],
-['Quadratic equation', `// Solve a·x² + b·x + c = 0 (real or complex roots)
-const a = 1, b = 2, c = 5;
-
-const d = b * b - 4 * a * c;
-const x1 = evaluate('(-b + sqrt(d)) / (2a)', { a, b, d });
-const x2 = evaluate('(-b - sqrt(d)) / (2a)', { a, b, d });
-
-print('discriminant', d);
-print('x1 =', x1);
-print('x2 =', x2);
-`],
-['Primes (sieve)', `// Sieve of Eratosthenes – change N and run again
-const N = 100;
-const sieve = new Array(N + 1).fill(true);
-sieve[0] = sieve[1] = false;
-for (let i = 2; i * i <= N; i++) {
-  if (sieve[i]) for (let j = i * i; j <= N; j += i) sieve[j] = false;
+function runSnippet(code, mode) {
+  if (replBusy) { toast('The REPL is busy – stop it first'); return; }
+  MMHelp.close(); setTab('repl');
+  settings.replMode = mode === 'math' ? 'math' : 'js'; saveSettings(); applySettings();
+  inp.value = code; autosize(); replSubmit();
 }
-const primes = sieve.map((isPrime, n) => isPrime && n).filter(Boolean);
-print(primes.length, 'primes up to', N);
-print(primes.join(' '));
-`],
-['Linear system', `// Solve A·x = b with LU decomposition
-const A = matrix([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]]);
-const b = [8, -11, -3];
-
-print('det(A) =', det(A));
-const x = lusolve(A, b);
-print('x =', x);
-print('A·x =', multiply(A, x));
-`],
-["Newton's method", `// Newton's method for f(x) = 0, using math.js derivative()
-const f = 'cos(x) - x';
-const df = derivative(f, 'x');
-const F = compile(f);
-let x = 1;
-for (let k = 1; k <= 6; k++) {
-  x = x - F.evaluate({ x }) / df.evaluate({ x });
-  print(k, x);
+async function saveAsProgram(name, code) { const p = await addProgram(name, code); renderList(); toast('Saved as “' + p.name + '” in Programs'); }
+function showHelpFor(name) {
+  if (!name) return;
+  const pg = MM_DOCS.find(name);
+  if (pg) MMHelp.open(pg.id); else openFunctions(editorOpen() ? ed : inp, name);
 }
-print('f(x) =', F.evaluate({ x }));
-`],
-];
-
-
-const PLOT_SEEDS = [
-['Plot: functions', `// Function plots. Expressions use math.js syntax, or pass a JS function.
-// Plots show up in the Plots tab (bottom bar).
-plot('sin(x)/x', [-20, 20], { title: 'sinc(x)' });
-
-plot(['sin(x)', 'cos(x)', 'sin(x) + cos(x)'], [0, 2 * pi],
-     { plotLegends: true, title: 'Waves' });
-
-// Poles and jumps are detected, and the y range is chosen sensibly
-plot('tan(x)', [-2 * pi, 2 * pi], { title: 'tan(x)' });
-
-// Adaptive sampling resolves the fast oscillation near 0
-plot(x => Math.sin(1 / x), [0.005, 0.5], { title: 'sin(1/x)' });
-`],
-['Plot: lists from code', `// ListPlot: plot data produced by your own code.
-
-// 1) A plain list: x is 1, 2, 3 ...
-const collatz = n => { let s = 0; while (n !== 1) { n = n % 2 ? 3 * n + 1 : n / 2; s++; } return s; };
-const steps = range(1, 201).toArray().map(collatz);
-listPlot(steps, { title: 'Collatz steps, n = 1 to 200', axesLabel: ['n', 'steps'] });
-
-// 2) [x, y] pairs, joined, with the area under the curve
-const xs = range(0, 10, 0.05).toArray();
-listLinePlot(xs.map(x => [x, Math.exp(-x / 4) * Math.sin(2 * x)]),
-             { title: 'Damped sine', filling: 'axis' });
-
-// 3) Several named series on a logarithmic y axis
-listLogPlot({
-  '2^x':   xs.map(x => [x, 2 ** x]),
-  '1.5^x': xs.map(x => [x, 1.5 ** x]),
-}, { joined: true, plotLegends: true });
-`],
-['Plot: statistics', `// A histogram of random data, overlaid with the theoretical density via show()
-const normal = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
-const mu = 1.5, sigma = 0.8;
-const data = Array.from({ length: 3000 }, () => mu + sigma * normal());
-
-const h = histogram(data, { bins: 30, type: 'pdf' });
-const curve = plot(x => Math.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) / (sigma * Math.sqrt(2 * Math.PI)),
-                   [-1, 4], { display: false });
-show(h, curve, { title: 'Normal(1.5, 0.8)' });
-
-barChart({ Q1: [3, 5, 4], Q2: [4, 6, 2] },
-         { labels: ['A', 'B', 'C'], plotLegends: true, title: 'Sales' });
-`],
-['Plot: parametric and polar', `// Parametric and polar curves use equal axis scaling automatically
-parametricPlot(['cos(3 t)', 'sin(2 t)'], [0, 2 * pi], { title: 'Lissajous curve' });
-polarPlot('1 + cos(t)', [0, 2 * pi], { title: 'Cardioid' });
-polarPlot('sin(5 t)', [0, 2 * pi], { title: 'Rose' });
-
-// Polar data as [theta, r] pairs
-listPolarPlot(range(0, 6.3, 0.1).toArray().map(t => [t, 1 + t / 6]),
-              { joined: true, title: 'Spiral' });
-`],
-];
-
-const FIELD_SEEDS = [
-['Plot: contour and density', `// Fields over a rectangle. Expressions use x and y (math.js syntax),
-// or pass a JS function (x, y) => ...
-contourPlot('x^2 - y^2', [-2, 2], [-2, 2], { title: 'Saddle: x^2 - y^2', contours: 12 });
-
-densityPlot('sin(3 x) * cos(3 y)', [-2, 2], [-2, 2],
-            { title: 'Interference', colorFunction: 'coolwarm' });
-
-// Choose the contour levels yourself
-contourPlot((x, y) => Math.exp(-(x * x + y * y)) + 0.5 * Math.exp(-((x - 1.5) ** 2 + (y + 1) ** 2)),
-            [-3, 3], [-3, 3],
-            { contours: [0.1, 0.3, 0.5, 0.7, 0.9], colorFunction: 'magma', title: 'Two bumps' });
-`],
-['Plot: regions', `// regionPlot shades where a condition is true
-regionPlot('x^2 + y^2 < 1', [-2, 2], [-2, 2], { title: 'Unit disk' });
-
-// Several conditions get their own colour and legend
-regionPlot(['x^2 + y^2 < 4', 'x > y^2'], [-3, 3], [-3, 3],
-           { title: 'Disk and parabola', plotLegends: true });
-
-regionPlot('x > 0 and abs(x) + abs(y) < 2', [-3, 3], [-3, 3], { title: 'Half diamond' });
-`],
-['Plot: vector and stream fields', `// Field given as [fx, fy] expressions in x and y, or a function returning [fx, fy]
-vectorPlot(['-y', 'x'], [-3, 3], [-3, 3], { title: 'Rotation field' });
-
-// Streamlines of a damped pendulum: its phase portrait
-streamPlot(['y', '-sin(x) - 0.3 y'], [-6, 6], [-4, 4], { title: 'Damped pendulum' });
-
-vectorPlot((x, y) => [Math.sin(y), Math.cos(x)], [-3, 3], [-3, 3],
-           { vectorPoints: 18, colorFunction: 'magma', title: 'sin(y), cos(x)' });
-`],
-['Plot: grid data', `// Plot grids you build in code. Rows go up the y axis, columns along x.
-const n = 60, dr = [[-3, 3], [-3, 3]];
-const grid = [];
-for (let j = 0; j < n; j++) {
-  const row = [];
-  for (let i = 0; i < n; i++) {
-    const x = -3 + 6 * i / (n - 1), y = -3 + 6 * j / (n - 1);
-    row.push(Math.sin(x * x + y * y) / (1 + x * x + y * y));
-  }
-  grid.push(row);
-}
-listDensityPlot(grid, { dataRange: dr, title: 'sin(r^2) / (1 + r^2)' });
-listContourPlot(grid, { dataRange: dr, contours: 8, title: 'The same data as contours' });
-
-// Vector data: every cell is [dx, dy]
-const m = 14;
-const vf = Array.from({ length: m }, (_, j) => Array.from({ length: m }, (_, i) => [j - m / 2, -(i - m / 2)]));
-listVectorPlot(vf, { dataRange: dr, title: 'Vectors on a grid' });
-
-// Scattered {x, y, z} points are interpolated onto a grid
-const pts = Array.from({ length: 300 }, () => { const x = Math.random() * 4 - 2, y = Math.random() * 4 - 2; return [x, y, x * y]; });
-listDensityPlot(pts, { title: 'Scattered data: x * y' });
-`],
-];
-async function addSeeds(list) {
-  const have = new Set(programs.map(p => p.name)); let n = 0, t = Date.now();
-  for (const [name, code] of list) {
-    if (have.has(name)) continue;
-    t -= 1000; const p = { id: uid(), name, code, created: t, updated: t };
-    programs.push(p); await DB.put(p).catch(() => {}); n++;
-  }
-  return n;
-}
+$$('[data-help]').forEach(b => b.addEventListener('click', () => MMHelp.open()));
 
 /* =====================================================================
    service worker
@@ -976,16 +862,9 @@ async function init() {
   buildKeys($('#keys-ed'), KEYS_ED, () => ed);
   try { settings = { ...DEFAULTS, ...((await DB.get('settings')) || {}) }; } catch (_) {}
   PlotView.init({ h, svg, toast, copyText, download, downloadBlob, pushView, popView, showMenu, closeSheet: () => closeSheet(), onChange: updateBadge });
+  MMHelp.init({ h, svg, pushView, popView, copyText, runSnippet, saveAsProgram });
   applySettings(); fit();
   try { programs = (await DB.all()) || []; } catch (_) { programs = []; }
-  if (!programs.length && !settings.seeded) {
-    await addSeeds(SEEDS); await addSeeds(PLOT_SEEDS); await addSeeds(FIELD_SEEDS);
-    settings.seeded = true; settings.seedVer = 3; saveSettings();
-  } else {
-    if ((settings.seedVer || 1) < 2) await addSeeds(PLOT_SEEDS);
-    if ((settings.seedVer || 1) < 3) await addSeeds(FIELD_SEEDS);
-    if ((settings.seedVer || 1) < 3) { settings.seedVer = 3; saveSettings(); }
-  }
   try { tapeHist = (await DB.get('tape')) || []; } catch (_) { tapeHist = []; }
   restoreTape(); renderList();
   registerSW();

@@ -1,7 +1,7 @@
 /* MobileMath service worker: cache the app shell so it works offline.
    Bump VERSION whenever you change any file, so phones pick up the update. */
-const VERSION = 'mobilemath-v3';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'worker.js', 'plotapi.js', 'plotview.js', 'math.js', 'manifest.json',
+const VERSION = 'mobilemath-v4';
+const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'worker.js', 'plotapi.js', 'plotview.js', 'docs.js', 'examples.js', 'helpview.js', 'math.js', 'manifest.json',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

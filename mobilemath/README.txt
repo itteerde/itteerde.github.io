@@ -24,3 +24,9 @@ Field plots (v3)
                                                                               dataRange: [[x0,x1],[y0,y1]]; {x,y,z} points are interpolated)
   Options: contours (number or list of levels), colorFunction ('viridis','magma','coolwarm','gray','rainbow'),
            colorRange, plotPoints, vectorPoints, streamPoints, plotLegends: false hides the colour bar.
+
+Documentation and examples (v4)
+  Help (the ? buttons, ":help", ":help plot", help("listPlot") in code) - docs.js holds the guides and one reference page per plot function.
+  Examples (Programs tab -> Examples) - examples.js holds the bundled read-only example programs; "Save a copy" adds one to your list.
+  Both files are plain data. Add a page with G(...) / R(...) in docs.js, an example with E(...) in examples.js.
+  Test: every example and every runnable help snippet is executed by a Node script during development; re-run it after changing options.
