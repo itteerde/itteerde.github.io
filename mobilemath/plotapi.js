@@ -10,7 +10,7 @@ self.makePlotAPI = function (M, host) {
     constructor(scene) { this.scene = scene; this.pid = null; }
     toString() {
       const s = this.scene; let n = 0;
-      for (const q of s.series) n += q.pts ? q.pts.length / 2 : q.rects.length / 4;
+      for (const q of s.series) n += q.pts ? q.pts.length / 2 : q.rects ? q.rects.length / 4 : q.z ? q.z.length : q.vec ? q.vec.length / 4 : 0;
       return '‹' + s.fn + ': ' + s.series.length + (s.series.length === 1 ? ' series, ' : ' series, ') + n + ' points · see Plots tab›';
     }
   }
@@ -411,6 +411,267 @@ self.makePlotAPI = function (M, host) {
     return emit(scene, o);
   }
 
+  /* ---------- 2D fields: contour / density / region / vector / stream ---------- */
+  const CMAPS = { viridis: 1, magma: 1, coolwarm: 1, gray: 1, rainbow: 1 };
+  const CMAP_ALIAS = { temperature: 'coolwarm', temperaturemap: 'coolwarm', thermometercolors: 'coolwarm', grayscale: 'gray', greylevel: 'gray', sunset: 'magma', sunsetcolors: 'magma', rainbowcolors: 'rainbow', turbo: 'rainbow' };
+  function cmapName(o, dflt) {
+    let c = o.colorFunction != null ? o.colorFunction : o.cmap; if (c === false) return null;
+    c = String(c == null ? dflt : c).toLowerCase(); c = CMAP_ALIAS[c] || c; return CMAPS[c] ? c : dflt;
+  }
+  function args2D(args, name) {
+    let i = 1, x0, x1, y0, y1; const rx = plain(args[1]), ry = plain(args[2]);
+    if (Array.isArray(rx) && rx.length === 2 && Array.isArray(ry) && ry.length === 2) { [x0, x1] = rx.map(num); [y0, y1] = ry.map(num); i = 3; }
+    else { x0 = num(args[1]); x1 = num(args[2]); y0 = num(args[3]); y1 = num(args[4]); i = 5; }
+    if (![x0, x1, y0, y1].every(Number.isFinite) || x0 === x1 || y0 === y1) throw new TypeError(name + ': give ranges like [x0, x1], [y0, y1]');
+    if (x0 > x1) [x0, x1] = [x1, x0]; if (y0 > y1) [y0, y1] = [y1, y0];
+    return { ext: [x0, x1, y0, y1], opts: args[i] };
+  }
+  function mkEval2(f, extra, name) {
+    if (typeof f === 'function') return { call: (x, y) => num(f(x, y)), err: () => null };
+    let code; if (typeof f === 'string') code = M.compile(f); else if (f && f.isNode) code = f.compile();
+    else throw new TypeError(name + ': expected an expression in x and y, or a function (x, y) => …');
+    const scope = Object.assign({}, extra); let err = null;
+    return { call: (x, y) => { scope.x = x; scope.y = y; try { return num(code.evaluate(scope)); } catch (e) { if (!err) err = e; return NaN; } }, err: () => err };
+  }
+  function mkField(f, extra, name) {
+    f = plain(f);
+    if (typeof f === 'function') return Object.assign((x, y) => { const r = plain(f(x, y)); return [num(r[0]), num(r[1])]; }, { err: () => null });
+    if (Array.isArray(f) && f.length === 2) {
+      const a = mkEval2(f[0], extra, name), b = mkEval2(f[1], extra, name);
+      return Object.assign((x, y) => [a.call(x, y), b.call(x, y)], { err: () => a.err() || b.err() });
+    }
+    throw new TypeError(name + ': give [fx, fy] expressions, or a function (x, y) => [fx, fy]');
+  }
+  function gridSize(o, dflt) { const p = plain(o.plotPoints); if (Array.isArray(p)) return [Math.max(2, Math.min(500, p[0] | 0)), Math.max(2, Math.min(500, p[1] | 0))]; const n = typeof p === 'number' ? Math.max(2, Math.min(500, p | 0)) : dflt; return [n, n]; }
+  function sampleGrid(ev, ext, nx, ny) {
+    const z = new Float64Array(nx * ny); let ok = 0;
+    for (let j = 0; j < ny; j++) { const y = ext[2] + (ext[3] - ext[2]) * j / (ny - 1);
+      for (let i = 0; i < nx; i++) { const v = ev.call(ext[0] + (ext[1] - ext[0]) * i / (nx - 1), y); z[j * nx + i] = Number.isFinite(v) ? v : NaN; if (z[j * nx + i] === z[j * nx + i]) ok++; } }
+    if (!ok && ev.err && ev.err()) throw ev.err();
+    return z;
+  }
+  function zExtent(z, o) {
+    const cr = plain(o.colorRange);
+    if (Array.isArray(cr) && cr.length === 2 && cr.every(v => Number.isFinite(num(v)))) return [num(cr[0]), num(cr[1])];
+    let lo = Infinity, hi = -Infinity; for (const v of z) if (v === v) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (!Number.isFinite(lo)) return [0, 1]; if (lo === hi) return [lo - 0.5, hi + 0.5]; return [lo, hi];
+  }
+  function levelsFor(o, lo, hi) {
+    const c = plain(o.contours);
+    if (Array.isArray(c)) return c.map(num).filter(Number.isFinite).sort((a, b) => a - b);
+    const n = typeof c === 'number' ? Math.max(1, Math.min(60, c | 0)) : 10, out = [];
+    for (let k = 1; k <= n; k++) out.push(lo + (hi - lo) * k / (n + 1)); return out;
+  }
+  function contourSegs(z, nx, ny, ext, lv) {
+    const out = [], dx = (ext[1] - ext[0]) / (nx - 1), dy = (ext[3] - ext[2]) / (ny - 1);
+    const at = (za, zb, p0, p1) => p0 + (p1 - p0) * ((lv - za) / (zb - za));
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const a = z[j * nx + i], b = z[j * nx + i + 1], c = z[(j + 1) * nx + i + 1], d = z[(j + 1) * nx + i];
+      if (a !== a || b !== b || c !== c || d !== d) continue;
+      const idx = (a >= lv ? 1 : 0) | (b >= lv ? 2 : 0) | (c >= lv ? 4 : 0) | (d >= lv ? 8 : 0);
+      if (idx === 0 || idx === 15) continue;
+      const xl = ext[0] + i * dx, xr = xl + dx, yb = ext[2] + j * dy, yt = yb + dy;
+      const E = [() => [at(a, b, xl, xr), yb], () => [xr, at(b, c, yb, yt)], () => [at(d, c, xl, xr), yt], () => [xl, at(a, d, yb, yt)]];
+      const seg = (p, q) => { const u = E[p](), v = E[q](); out.push(u[0], u[1], v[0], v[1]); };
+      switch (idx) {
+        case 1: case 14: seg(3, 0); break; case 2: case 13: seg(0, 1); break; case 3: case 12: seg(3, 1); break;
+        case 4: case 11: seg(1, 2); break; case 6: case 9: seg(0, 2); break; case 7: case 8: seg(3, 2); break;
+        case 5: if ((a + b + c + d) / 4 >= lv) { seg(0, 1); seg(2, 3); } else { seg(3, 0); seg(1, 2); } break;
+        case 10: if ((a + b + c + d) / 4 >= lv) { seg(3, 0); seg(1, 2); } else { seg(0, 1); seg(2, 3); } break;
+      }
+    }
+    return new Float64Array(out);
+  }
+  const LINE_ON = { viridis: 'rgba(255,255,255,0.45)', magma: 'rgba(255,255,255,0.45)', coolwarm: 'rgba(0,0,0,0.35)', gray: 'rgba(255,60,60,0.8)', rainbow: 'rgba(0,0,0,0.35)' };
+  function fieldScene(fn, series, o, ext, d) {
+    return { v: 1, fn, title: o.plotLabel != null ? String(o.plotLabel) : (o.title != null ? String(o.title) : null),
+      axesLabel: Array.isArray(o.axesLabel) ? o.axesLabel.map(x => (x == null ? null : String(x))) : [o.xLabel != null ? String(o.xLabel) : null, o.yLabel != null ? String(o.yLabel) : null],
+      legends: d.legends || null, grid: o.gridLines === true, equal: !!d.equal || str(o.aspectRatio) === 'equal', aspect: typeof o.aspectRatio === 'number' ? o.aspectRatio : null,
+      xLog: false, yLog: false, view: { x0: ext[0], x1: ext[1], y0: ext[2], y1: ext[3] }, xTicks: null, series,
+      colorbar: o.plotLegends === false ? null : (d.colorbar || null) };
+  }
+  function gridSeries(z, nx, ny, ext, zr, cm, extra) { return Object.assign({ name: null, mode: 'grid', nx, ny, ext, z, zmin: zr[0], zmax: zr[1], cmap: cm }, extra); }
+  function contourFamily(fn, filled) {
+    return function (f, ...rest) {
+      const { ext, opts } = args2D([f, ...rest], fn), o = normOpts(opts), [nx, ny] = gridSize(o, 100);
+      const ev = mkEval2(f, o.scope, fn), z = sampleGrid(ev, ext, nx, ny);
+      return contourOut(fn, z, nx, ny, ext, o, filled);
+    };
+  }
+  function contourOut(fn, z, nx, ny, ext, o, wantFill) {
+    const zr = zExtent(z, o), cm = cmapName(o, 'viridis'), lv = levelsFor(o, zr[0], zr[1]);
+    const shade = o.contourShading != null ? !!o.contourShading : wantFill;
+    const series = [];
+    if (shade) series.push(gridSeries(z, nx, ny, ext, zr, cm || 'viridis', wantFill ? { bands: lv } : {}));
+    if (wantFill ? o.contourLines !== false : true) {
+      const levels = lv.map(v => ({ v, segs: contourSegs(z, nx, ny, ext, v) })).filter(l => l.segs.length);
+      series.push({ name: null, mode: 'contours', levels, cmap: shade ? null : (cm || 'viridis'), zmin: zr[0], zmax: zr[1], color: shade ? LINE_ON[cm || 'viridis'] : null, width: shade ? 1 : 1.6 });
+    }
+    return emit(fieldScene(fn, series, o, ext, { equal: o.aspectRatio == null, colorbar: cm ? { cmap: cm, zmin: zr[0], zmax: zr[1] } : null }), o);
+  }
+  function densityFamily(fn) {
+    return function (f, ...rest) {
+      const { ext, opts } = args2D([f, ...rest], fn), o = normOpts(opts), [nx, ny] = gridSize(o, 120);
+      const z = sampleGrid(mkEval2(f, o.scope, fn), ext, nx, ny), zr = zExtent(z, o), cm = cmapName(o, 'viridis') || 'viridis';
+      const series = [gridSeries(z, nx, ny, ext, zr, cm, {})];
+      return emit(fieldScene(fn, series, o, ext, { equal: o.aspectRatio == null, colorbar: { cmap: cm, zmin: zr[0], zmax: zr[1] } }), o);
+    };
+  }
+  function regionPlot(f, ...rest) {
+    const { ext, opts } = args2D([f, ...rest], 'regionPlot'), o = normOpts(opts), [nx, ny] = gridSize(o, 160);
+    const conds = Array.isArray(plain(f)) ? plain(f) : [f], sty = styleList(o.plotStyle), series = [];
+    conds.forEach((c, i) => {
+      const ev = mkEval2(c, o.scope, 'regionPlot'), z = sampleGrid(ev, ext, nx, ny), col = colorOf(sty, i);
+      const lab = typeof c === 'string' ? c : null;
+      series.push(gridSeries(z, nx, ny, ext, [0, 1], null, { region: true, color: col.color, auto: col.auto, name: lab }));
+      series.push({ name: null, mode: 'contours', levels: [{ v: 0.5, segs: contourSegs(z, nx, ny, ext, 0.5) }], cmap: null, color: col.color, width: 2, auto: col.auto, follow: i * 2 });
+    });
+    const sc = fieldScene('regionPlot', series, o, ext, { equal: true, legends: conds.length > 1 && o.plotLegends !== false ? true : null });
+    if (sc.legends) series.forEach(q => { if (q.mode === 'grid' && q.name == null) q.name = 'Region'; else if (q.mode === 'contours') q.name = null; });
+    return emit(sc, o);
+  }
+  function vectorSeries(F, ext, o, nx, ny) {
+    const vec = []; let maxMag = 0;
+    const dx = (ext[1] - ext[0]) / nx, dy = (ext[3] - ext[2]) / ny;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = ext[0] + dx * (i + 0.5), y = ext[2] + dy * (j + 0.5), v = F(x, y);
+      if (!Number.isFinite(v[0]) || !Number.isFinite(v[1])) continue;
+      vec.push(x, y, v[0], v[1]); maxMag = Math.max(maxMag, Math.hypot(v[0], v[1]));
+    }
+    return { vec: new Float64Array(vec), maxMag, cell: [dx, dy] };
+  }
+  function vectorOut(fn, F, ext, o, nx, ny) {
+    const vs = vectorSeries(F, ext, o, nx, ny), cm = cmapName(o, 'viridis'), sty = styleList(o.plotStyle), c = colorOf(sty, 0);
+    const series = [{ name: null, mode: 'vectors', vec: vs.vec, maxMag: vs.maxMag, cell: vs.cell, cmap: cm, color: c.color, auto: c.auto }];
+    return emit(fieldScene(fn, series, o, ext, { equal: true, colorbar: cm && vs.maxMag > 0 ? { cmap: cm, zmin: 0, zmax: vs.maxMag } : null }), o);
+  }
+  function vecCounts(o) { const p = plain(o.vectorPoints); if (Array.isArray(p)) return [p[0] | 0 || 14, p[1] | 0 || 14]; const n = typeof p === 'number' ? p | 0 : 14; return [Math.max(2, Math.min(60, n)), Math.max(2, Math.min(60, n))]; }
+  function vectorPlot(f, ...rest) {
+    const { ext, opts } = args2D([f, ...rest], 'vectorPlot'), o = normOpts(opts), F = mkField(f, o.scope, 'vectorPlot'), [nx, ny] = vecCounts(o);
+    return vectorOut('vectorPlot', F, ext, o, nx, ny);
+  }
+  function streamLines(F, ext, o) {
+    const [x0, x1, y0, y1] = ext, W = x1 - x0, H = y1 - y0, ns = typeof o.streamPoints === 'number' ? Math.max(3, Math.min(40, o.streamPoints | 0)) : 14, N = 48;
+    const occ = new Int32Array(N * N), cellOf = (x, y) => { const i = Math.floor((x - x0) / W * N), j = Math.floor((y - y0) / H * N); return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
+    const ds = Math.min(W, H) / N * 0.8;
+    const dir = (x, y) => { const v = F(x, y), m = Math.hypot(v[0], v[1]); return m > 1e-12 && Number.isFinite(m) ? [v[0] / m, v[1] / m] : null; };
+    function trace(sx, sy, sign, id) {
+      const out = []; let x = sx, y = sy;
+      for (let k = 0; k < 600; k++) {
+        const k1 = dir(x, y); if (!k1) break; const h = sign * ds;
+        const k2 = dir(x + h / 2 * k1[0], y + h / 2 * k1[1]); if (!k2) break;
+        const k3 = dir(x + h / 2 * k2[0], y + h / 2 * k2[1]); if (!k3) break;
+        const k4 = dir(x + h * k3[0], y + h * k3[1]); if (!k4) break;
+        x += h * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6; y += h * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6;
+        if (x < x0 || x > x1 || y < y0 || y > y1) break;
+        const ci = cellOf(x, y); if (ci < 0) break; if (occ[ci] && occ[ci] !== id && k > 1) break;
+        occ[ci] = id; out.push(x, y);
+      }
+      return out;
+    }
+    const pts = [], arrows = []; let id = 0;
+    for (let j = 0; j < ns; j++) for (let i = 0; i < ns; i++) {
+      const sx = x0 + W * (i + 0.5) / ns, sy = y0 + H * (j + 0.5) / ns, ci = cellOf(sx, sy); if (occ[ci]) continue;
+      id++; occ[ci] = id; const fw = trace(sx, sy, 1, id), bw = trace(sx, sy, -1, id), line = [];
+      for (let k = bw.length - 2; k >= 0; k -= 2) line.push(bw[k], bw[k + 1]); line.push(sx, sy); for (const v of fw) line.push(v);
+      if (line.length < 8) continue;
+      const m = (line.length / 4 | 0) * 2, d = dir(line[m], line[m + 1]);
+      if (d) arrows.push(line[m], line[m + 1], d[0], d[1]);
+      for (const v of line) pts.push(v); pts.push(NaN, NaN);
+    }
+    return { pts: new Float64Array(pts), arrows: new Float64Array(arrows) };
+  }
+  function streamOut(fn, F, ext, o) {
+    const sl = streamLines(F, ext, o), sty = styleList(o.plotStyle), c = colorOf(sty, 0);
+    const series = [{ name: null, mode: 'line', pts: sl.pts, sorted: false, color: c.color, auto: c.auto, width: 1.6, fill: null },
+                    { name: null, mode: 'vectors', vec: sl.arrows, fixed: 10, maxMag: 1, cell: [1, 1], cmap: null, color: c.color, auto: c.auto }];
+    return emit(fieldScene(fn, series, o, ext, { equal: true }), o);
+  }
+  function streamPlot(f, ...rest) {
+    const { ext, opts } = args2D([f, ...rest], 'streamPlot'), o = normOpts(opts), F = mkField(f, o.scope, 'streamPlot');
+    return streamOut('streamPlot', F, ext, o);
+  }
+  /* ---- list versions: data on a grid (rows = y upward, columns = x, like Wolfram) ---- */
+  function gridFromList(data, o, fname, vec) {
+    data = plain(data);
+    if (!Array.isArray(data) || !data.length) throw new TypeError(fname + ': expected a 2D array of values');
+    const rows = data.map(r => plain(r));
+    const isTriple = !vec && rows.every(r => Array.isArray(r) && r.length === 3 && !isSeq(plain(r[0])));
+    if (isTriple) return gridFromTriples(rows, o, fname);
+    if (!rows.every(Array.isArray)) throw new TypeError(fname + ': expected an array of rows');
+    const ny = rows.length, nx = Math.max(...rows.map(r => r.length));
+    if (nx < 2 || ny < 2) throw new TypeError(fname + ': need at least a 2 × 2 array');
+    const dr = plain(o.dataRange); let ext = [1, nx, 1, ny];
+    if (Array.isArray(dr) && dr.length === 2) { const a = plain(dr[0]), b = plain(dr[1]); ext = [num(a[0]), num(a[1]), num(b[0]), num(b[1])]; }
+    if (vec) { const fx = new Float64Array(nx * ny).fill(NaN), fy = new Float64Array(nx * ny).fill(NaN);
+      rows.forEach((r, j) => r.forEach((c, i) => { c = plain(c); fx[j * nx + i] = num(c[0]); fy[j * nx + i] = num(c[1]); })); return { nx, ny, ext, fx, fy }; }
+    const z = new Float64Array(nx * ny).fill(NaN);
+    rows.forEach((r, j) => r.forEach((c, i) => { const v = num(plain(c)); z[j * nx + i] = Number.isFinite(v) ? v : NaN; }));
+    return { nx, ny, ext, z };
+  }
+  function gridFromTriples(rows, o, fname) {
+    const P = rows.map(r => [num(r[0]), num(r[1]), num(r[2])]).filter(p => p.every(Number.isFinite));
+    if (P.length < 4) throw new TypeError(fname + ': need at least 4 {x, y, z} points');
+    const xs = [...new Set(P.map(p => p[0]))].sort((a, b) => a - b), ys = [...new Set(P.map(p => p[1]))].sort((a, b) => a - b);
+    const ext = [xs[0], xs[xs.length - 1], ys[0], ys[ys.length - 1]];
+    if (xs.length * ys.length === P.length && xs.length > 1 && ys.length > 1) {
+      const nx = xs.length, ny = ys.length, z = new Float64Array(nx * ny).fill(NaN), xi = new Map(xs.map((v, i) => [v, i])), yi = new Map(ys.map((v, i) => [v, i]));
+      for (const p of P) z[yi.get(p[1]) * nx + xi.get(p[0])] = p[2];
+      return { nx, ny, ext: xs.length > 1 && ys.length > 1 ? ext : ext, z, irregular: xs.some((v, i) => i && Math.abs((v - xs[i - 1]) - (xs[1] - xs[0])) > 1e-9 * Math.abs(ext[1] - ext[0])) ? { xs, ys } : null };
+    }
+    if (P.length > 5000) throw new Error(fname + ': scattered data limited to 5000 points');
+    const nx = 80, ny = 80, z = new Float64Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = ext[0] + (ext[1] - ext[0]) * i / (nx - 1), y = ext[2] + (ext[3] - ext[2]) * j / (ny - 1); let sw = 0, sv = 0, hit = null;
+      for (const p of P) { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < 1e-18) { hit = p[2]; break; } const w = 1 / d; sw += w; sv += w * p[2]; }
+      z[j * nx + i] = hit != null ? hit : sv / sw;
+    }
+    return { nx, ny, ext, z };
+  }
+  function resampleIrregular(g) {                      // non-uniform x/y spacing -> uniform grid for drawing
+    if (!g.irregular) return g;
+    const { xs, ys } = g.irregular, nx = Math.min(200, xs.length * 3), ny = Math.min(200, ys.length * 3), z = new Float64Array(nx * ny);
+    const idxOf = (arr, v) => { let lo = 0, hi = arr.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m; else hi = m; } return lo; };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = g.ext[0] + (g.ext[1] - g.ext[0]) * i / (nx - 1), y = g.ext[2] + (g.ext[3] - g.ext[2]) * j / (ny - 1);
+      const a = idxOf(xs, x), b = idxOf(ys, y), tx = (x - xs[a]) / ((xs[a + 1] - xs[a]) || 1), ty = (y - ys[b]) / ((ys[b + 1] - ys[b]) || 1), W = g.nx;
+      const v00 = g.z[b * W + a], v10 = g.z[b * W + a + 1], v01 = g.z[(b + 1) * W + a], v11 = g.z[(b + 1) * W + a + 1];
+      z[j * nx + i] = (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+    }
+    return { nx, ny, ext: g.ext, z };
+  }
+  function listContour(fn, filled) { return function (data, opts) { const o = normOpts(opts), g = resampleIrregular(gridFromList(data, o, fn)); return contourOut(fn, g.z, g.nx, g.ny, g.ext, o, filled); }; }
+  function listDensity(data, opts) {
+    const o = normOpts(opts), g = resampleIrregular(gridFromList(data, o, 'listDensityPlot')), zr = zExtent(g.z, o), cm = cmapName(o, 'viridis') || 'viridis';
+    return emit(fieldScene('listDensityPlot', [gridSeries(g.z, g.nx, g.ny, g.ext, zr, cm, {})], o, g.ext, { equal: o.aspectRatio == null, colorbar: { cmap: cm, zmin: zr[0], zmax: zr[1] } }), o);
+  }
+  function listVectorPlot(data, opts) {
+    const o = normOpts(opts); let d = plain(data);
+    if (Array.isArray(d) && d.length && d.every(e => { e = plain(e); return Array.isArray(e) && e.length === 2 && Array.isArray(plain(e[0])) && plain(e[0]).length === 2; })) {   // [[x,y],[dx,dy]] pairs
+      const vec = []; let maxMag = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const e0 of d) { const e = plain(e0), p = plain(e[0]).map(num), v = plain(e[1]).map(num); if (![...p, ...v].every(Number.isFinite)) continue; vec.push(p[0], p[1], v[0], v[1]); maxMag = Math.max(maxMag, Math.hypot(v[0], v[1])); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      const n = Math.sqrt(vec.length / 4), cx = (x1 - x0) / Math.max(1, n - 1) || 1, cy = (y1 - y0) / Math.max(1, n - 1) || 1, cm = cmapName(o, 'viridis'), c = colorOf(styleList(o.plotStyle), 0);
+      const ext = [x0 - cx / 2, x1 + cx / 2, y0 - cy / 2, y1 + cy / 2];
+      return emit(fieldScene('listVectorPlot', [{ name: null, mode: 'vectors', vec: new Float64Array(vec), maxMag, cell: [cx, cy], cmap: cm, color: c.color, auto: c.auto }], o, ext, { equal: true, colorbar: cm && maxMag > 0 ? { cmap: cm, zmin: 0, zmax: maxMag } : null }), o);
+    }
+    const g = gridFromList(d, o, 'listVectorPlot', true), vec = []; let maxMag = 0;
+    const cx = (g.ext[1] - g.ext[0]) / (g.nx - 1), cy = (g.ext[3] - g.ext[2]) / (g.ny - 1);
+    for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const dx = g.fx[j * g.nx + i], dy = g.fy[j * g.nx + i]; if (!Number.isFinite(dx) || !Number.isFinite(dy)) continue; vec.push(g.ext[0] + cx * i, g.ext[2] + cy * j, dx, dy); maxMag = Math.max(maxMag, Math.hypot(dx, dy)); }
+    const cm = cmapName(o, 'viridis'), c = colorOf(styleList(o.plotStyle), 0), ext = [g.ext[0] - cx / 2, g.ext[1] + cx / 2, g.ext[2] - cy / 2, g.ext[3] + cy / 2];
+    return emit(fieldScene('listVectorPlot', [{ name: null, mode: 'vectors', vec: new Float64Array(vec), maxMag, cell: [cx, cy], cmap: cm, color: c.color, auto: c.auto }], o, ext, { equal: true, colorbar: cm && maxMag > 0 ? { cmap: cm, zmin: 0, zmax: maxMag } : null }), o);
+  }
+  function listStreamPlot(data, opts) {
+    const o = normOpts(opts), g = gridFromList(data, o, 'listStreamPlot', true), { nx, ny, ext, fx, fy } = g;
+    const F = (x, y) => {
+      const u = (x - ext[0]) / (ext[1] - ext[0]) * (nx - 1), v = (y - ext[2]) / (ext[3] - ext[2]) * (ny - 1);
+      if (u < 0 || v < 0 || u > nx - 1 || v > ny - 1) return [NaN, NaN];
+      const i = Math.min(nx - 2, Math.floor(u)), j = Math.min(ny - 2, Math.floor(v)), tx = u - i, ty = v - j, at = (a, ii, jj) => a[jj * nx + ii];
+      const bil = a => (at(a, i, j) * (1 - tx) + at(a, i + 1, j) * tx) * (1 - ty) + (at(a, i, j + 1) * (1 - tx) + at(a, i + 1, j + 1) * tx) * ty;
+      return [bil(fx), bil(fy)];
+    };
+    return streamOut('listStreamPlot', F, ext, o);
+  }
+
   /* ---------- the public API ---------- */
   const api = {
     listPlot: listFamily('listPlot', { joined: false }),
@@ -427,6 +688,8 @@ self.makePlotAPI = function (M, host) {
     parametricPlot: parametric('parametricPlot', false),
     polarPlot: parametric('polarPlot', true),
     histogram, barChart, show,
+    contourPlot: contourFamily('contourPlot', true), densityPlot: densityFamily('densityPlot'), regionPlot, vectorPlot, streamPlot,
+    listContourPlot: listContour('listContourPlot', true), listDensityPlot: listDensity, listVectorPlot, listStreamPlot,
   };
   // Wolfram-style capitalised aliases (Plot, ListPlot, Histogram, Show …) cost nothing
   for (const k of Object.keys(api)) api[k[0].toUpperCase() + k.slice(1)] = api[k];

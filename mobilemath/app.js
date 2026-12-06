@@ -719,7 +719,7 @@ async function openSettings() {
       h('button', { class: 'btn', text: 'Export all', onclick: exportAll }),
       h('button', { class: 'btn', text: 'Import…', onclick: () => fileIn.click() })),
     h('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:-4px' },
-      h('button', { class: 'btn', text: 'Add example programs', onclick: async () => { const n = await addSeeds([...SEEDS, ...PLOT_SEEDS]); renderList(); toast(n ? n + ' examples added' : 'All examples are already there'); } })),
+      h('button', { class: 'btn', text: 'Add example programs', onclick: async () => { const n = await addSeeds([...SEEDS, ...PLOT_SEEDS, ...FIELD_SEEDS]); renderList(); toast(n ? n + ' examples added' : 'All examples are already there'); } })),
     persist,
     h('p', { class: 'note', text: 'Programs live only in this browser on this device. Export a backup now and then – clearing Chrome’s site data would delete them. ' +
       (mathVersion ? 'math.js ' + mathVersion + '.' : '') }));
@@ -885,6 +885,62 @@ listPolarPlot(range(0, 6.3, 0.1).toArray().map(t => [t, 1 + t / 6]),
               { joined: true, title: 'Spiral' });
 `],
 ];
+
+const FIELD_SEEDS = [
+['Plot: contour and density', `// Fields over a rectangle. Expressions use x and y (math.js syntax),
+// or pass a JS function (x, y) => ...
+contourPlot('x^2 - y^2', [-2, 2], [-2, 2], { title: 'Saddle: x^2 - y^2', contours: 12 });
+
+densityPlot('sin(3 x) * cos(3 y)', [-2, 2], [-2, 2],
+            { title: 'Interference', colorFunction: 'coolwarm' });
+
+// Choose the contour levels yourself
+contourPlot((x, y) => Math.exp(-(x * x + y * y)) + 0.5 * Math.exp(-((x - 1.5) ** 2 + (y + 1) ** 2)),
+            [-3, 3], [-3, 3],
+            { contours: [0.1, 0.3, 0.5, 0.7, 0.9], colorFunction: 'magma', title: 'Two bumps' });
+`],
+['Plot: regions', `// regionPlot shades where a condition is true
+regionPlot('x^2 + y^2 < 1', [-2, 2], [-2, 2], { title: 'Unit disk' });
+
+// Several conditions get their own colour and legend
+regionPlot(['x^2 + y^2 < 4', 'x > y^2'], [-3, 3], [-3, 3],
+           { title: 'Disk and parabola', plotLegends: true });
+
+regionPlot('x > 0 and abs(x) + abs(y) < 2', [-3, 3], [-3, 3], { title: 'Half diamond' });
+`],
+['Plot: vector and stream fields', `// Field given as [fx, fy] expressions in x and y, or a function returning [fx, fy]
+vectorPlot(['-y', 'x'], [-3, 3], [-3, 3], { title: 'Rotation field' });
+
+// Streamlines of a damped pendulum: its phase portrait
+streamPlot(['y', '-sin(x) - 0.3 y'], [-6, 6], [-4, 4], { title: 'Damped pendulum' });
+
+vectorPlot((x, y) => [Math.sin(y), Math.cos(x)], [-3, 3], [-3, 3],
+           { vectorPoints: 18, colorFunction: 'magma', title: 'sin(y), cos(x)' });
+`],
+['Plot: grid data', `// Plot grids you build in code. Rows go up the y axis, columns along x.
+const n = 60, dr = [[-3, 3], [-3, 3]];
+const grid = [];
+for (let j = 0; j < n; j++) {
+  const row = [];
+  for (let i = 0; i < n; i++) {
+    const x = -3 + 6 * i / (n - 1), y = -3 + 6 * j / (n - 1);
+    row.push(Math.sin(x * x + y * y) / (1 + x * x + y * y));
+  }
+  grid.push(row);
+}
+listDensityPlot(grid, { dataRange: dr, title: 'sin(r^2) / (1 + r^2)' });
+listContourPlot(grid, { dataRange: dr, contours: 8, title: 'The same data as contours' });
+
+// Vector data: every cell is [dx, dy]
+const m = 14;
+const vf = Array.from({ length: m }, (_, j) => Array.from({ length: m }, (_, i) => [j - m / 2, -(i - m / 2)]));
+listVectorPlot(vf, { dataRange: dr, title: 'Vectors on a grid' });
+
+// Scattered {x, y, z} points are interpolated onto a grid
+const pts = Array.from({ length: 300 }, () => { const x = Math.random() * 4 - 2, y = Math.random() * 4 - 2; return [x, y, x * y]; });
+listDensityPlot(pts, { title: 'Scattered data: x * y' });
+`],
+];
 async function addSeeds(list) {
   const have = new Set(programs.map(p => p.name)); let n = 0, t = Date.now();
   for (const [name, code] of list) {
@@ -923,10 +979,12 @@ async function init() {
   applySettings(); fit();
   try { programs = (await DB.all()) || []; } catch (_) { programs = []; }
   if (!programs.length && !settings.seeded) {
-    await addSeeds(SEEDS); await addSeeds(PLOT_SEEDS);
-    settings.seeded = true; settings.seedVer = 2; saveSettings();
-  } else if ((settings.seedVer || 1) < 2) {
-    await addSeeds(PLOT_SEEDS); settings.seedVer = 2; saveSettings();
+    await addSeeds(SEEDS); await addSeeds(PLOT_SEEDS); await addSeeds(FIELD_SEEDS);
+    settings.seeded = true; settings.seedVer = 3; saveSettings();
+  } else {
+    if ((settings.seedVer || 1) < 2) await addSeeds(PLOT_SEEDS);
+    if ((settings.seedVer || 1) < 3) await addSeeds(FIELD_SEEDS);
+    if ((settings.seedVer || 1) < 3) { settings.seedVer = 3; saveSettings(); }
   }
   try { tapeHist = (await DB.get('tape')) || []; } catch (_) { tapeHist = []; }
   restoreTape(); renderList();

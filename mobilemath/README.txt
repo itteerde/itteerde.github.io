@@ -17,3 +17,10 @@ Plotting (v2)
   exists with Wolfram capitalisation (Plot, ListPlot, Histogram, Show, ...).
   Options: title, axesLabel, plotRange, plotLegends, joined, filling, gridLines, plotStyle, ...
 Files: index.html style.css app.js plotview.js worker.js plotapi.js sw.js manifest.json math.js icons
+
+Field plots (v3)
+    contourPlot  densityPlot  regionPlot  vectorPlot  streamPlot            (f in x and y over [x0,x1],[y0,y1])
+    listContourPlot  listDensityPlot  listVectorPlot  listStreamPlot        (grid rows = y upward, columns = x;
+                                                                              dataRange: [[x0,x1],[y0,y1]]; {x,y,z} points are interpolated)
+  Options: contours (number or list of levels), colorFunction ('viridis','magma','coolwarm','gray','rainbow'),
+           colorRange, plotPoints, vectorPoints, streamPoints, plotLegends: false hides the colour bar.
