@@ -8,16 +8,16 @@
     "view": {
       "dimension": "3d",
       "target": [
-        48.132,
-        -156.529,
-        80.486
+        232.933,
+        -185.118,
+        205.251
       ],
-      "halfHeight": 411.881,
+      "halfHeight": 335.559,
       "aspect": 1.831,
       "direction": [
-        -0.402,
-        -0.619,
-        0.674
+        -0.769,
+        -0.547,
+        0.331
       ]
     },
     "views": [
@@ -26,21 +26,16 @@
         "view": {
           "dimension": "3d",
           "target": [
-            48.132,
-            -156.529,
-            80.486
+            232.933,
+            -185.118,
+            205.251
           ],
-          "halfHeight": 411.979,
+          "halfHeight": 335.559,
           "aspect": 1.831,
           "direction": [
-            -0.487,
-            -0.624,
-            0.611
-          ],
-          "up": [
-            0.102,
-            0.992,
-            0.08
+            -0.792,
+            -0.516,
+            0.326
           ]
         }
       },
@@ -464,7 +459,7 @@
       "y": -140.34606042603448,
       "z": 330.7947905382757,
       "group": "Nowhere",
-      "url": "../journals/session-036.html#arrangingDinner",
+      "url": "../journals/session-037.html#dinnerWithMilka",
       "color": "#DB8000",
       "id": "n19"
     },
@@ -503,20 +498,20 @@
       "x": 128.5894962682009,
       "y": -226.077492932431,
       "z": 244.00982547000416,
-      "id": "n12",
+      "group": "Nowhere",
+      "url": "../journals/session-037.html#dinnerWithMilka",
       "color": "#DB8000",
-      "url": "../journals/session-037.html",
-      "group": "Nowhere"
+      "id": "n12"
     },
     {
       "label": "Dead Guy",
-      "x": 323.2139212744952,
-      "y": -300.2855871753105,
-      "z": 251.77802298611456,
-      "id": "n51",
-      "url": "../journals/session-037.html",
+      "x": 144.91930602384184,
+      "y": -277.59865668669215,
+      "z": 239.0413073579787,
       "group": "Nowhere",
-      "color": "#DB8000"
+      "url": "../journals/session-037.html#deadGuy",
+      "color": "#DB8000",
+      "id": "n51"
     }
   ],
   "edges": [
@@ -813,21 +808,21 @@
       "target": "n50"
     },
     {
+      "id": "e45",
       "source": "n12",
-      "target": "n21",
-      "id": "e45"
+      "target": "n21"
     },
     {
-      "source": "n51",
-      "target": "n28",
       "id": "e72",
       "label": "killed by?",
-      "color": "#FF0000"
+      "color": "#FF0000",
+      "source": "n51",
+      "target": "n28"
     },
     {
+      "id": "e73",
       "source": "n51",
-      "target": "n21",
-      "id": "e73"
+      "target": "n21"
     }
   ]
 }
