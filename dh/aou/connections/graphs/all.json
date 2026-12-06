@@ -435,9 +435,9 @@
       "y": -324.5003855852315,
       "z": 326.1242672125573,
       "group": "Nowhere",
+      "url": "../journals/session-036.html",
       "color": "#DB8000",
-      "id": "n28",
-      "url": "../journals/session-036.html"
+      "id": "n28"
     },
     {
       "label": "Fomorians",
@@ -459,14 +459,14 @@
       "id": "n10"
     },
     {
-      "label": "?",
+      "label": "Milka",
       "x": 273.7812785197027,
       "y": -140.34606042603448,
       "z": 330.7947905382757,
       "group": "Nowhere",
+      "url": "../journals/session-036.html#arrangingDinner",
       "color": "#DB8000",
-      "id": "n19",
-      "url": "../journals/session-036.html#arrangingDinner"
+      "id": "n19"
     },
     {
       "label": "John\n",
@@ -497,6 +497,26 @@
       "url": "../journals/session-036.html#pitFighting",
       "color": "#c4c4c4",
       "id": "n50"
+    },
+    {
+      "label": "Bobaticus",
+      "x": 128.5894962682009,
+      "y": -226.077492932431,
+      "z": 244.00982547000416,
+      "id": "n12",
+      "color": "#DB8000",
+      "url": "../journals/session-037.html",
+      "group": "Nowhere"
+    },
+    {
+      "label": "Dead Guy",
+      "x": 323.2139212744952,
+      "y": -300.2855871753105,
+      "z": 251.77802298611456,
+      "id": "n51",
+      "url": "../journals/session-037.html",
+      "group": "Nowhere",
+      "color": "#DB8000"
     }
   ],
   "edges": [
@@ -791,6 +811,23 @@
       "label": "killed pit-fighting",
       "source": "n4",
       "target": "n50"
+    },
+    {
+      "source": "n12",
+      "target": "n21",
+      "id": "e45"
+    },
+    {
+      "source": "n51",
+      "target": "n28",
+      "id": "e72",
+      "label": "killed by?",
+      "color": "#FF0000"
+    },
+    {
+      "source": "n51",
+      "target": "n21",
+      "id": "e73"
     }
   ]
 }
