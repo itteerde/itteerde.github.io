@@ -23,6 +23,12 @@ const ICONS = {
   dots: '<svg class="fill" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg>',
 };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = ICONS[n]; return t.content.firstChild; };
+const svg = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstChild; };
+function downloadBlob(name, blob) {
+  const a = h('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function ago(t) {
@@ -112,6 +118,7 @@ function applySettings() {
   const root = document.documentElement;
   root.dataset.theme = settings.theme;
   root.style.setProperty('--fs', settings.fontSize + 'px');
+  if (window.PlotView) PlotView.redraw();
   document.body.classList.toggle('wrapoff', !settings.wrap);
   requestAnimationFrame(() => {
     const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
@@ -357,6 +364,8 @@ function onReplMsg(e) {
   const m = e.data;
   if (m.t === 'ready') { mathVersion = m.version; return; }
   if (m.t === 'docs') { if (docsResolve) docsResolve(m.list); return; }
+  if (m.t === 'plot') { PlotView.add('repl', 'REPL', m.pid, m.scene); if (replBusy && m.id === replBusy.id) replBusy.plots = (replBusy.plots || 0) + 1; return; }
+  if (m.t === 'unplot') { PlotView.remove('repl', m.pids); return; }
   const b = replBusy; if (!b || m.id !== b.id) return;
   if (m.t === 'out') stickBottom(() => { for (const [k, t] of m.items) { if (k === 'result' || k === 'error') addResult(b, k, t); else addLog(b.ent, k, t); } });
   else if (m.t === 'clear') { const l = $('.logs', b.ent); l.textContent = ''; l.hidden = true; }
@@ -365,6 +374,7 @@ function onReplMsg(e) {
 function finishRepl(b, ok) {
   if (replBusy !== b) return;
   clearTimeout(b.timer); replBusy = null; setReplRunning(false);
+  if (b.plots) toast(b.plots === 1 ? 'Plot ready' : b.plots + ' plots ready', { label: 'View', fn: () => setTab('plots') }, 5000);
   if (!b.kind && $('.logs', b.ent).hidden) { const res = $('.res', b.ent); res.hidden = false; res.className = 'res info'; $('pre', res).textContent = '✓'; }
   tapeHist.push({ c: b.code, m: b.mode, k: b.kind || 'ok', t: b.text || '' });
   tapeHist = tapeHist.slice(-60); DB.set('tape', tapeHist).catch(() => {});
@@ -510,7 +520,7 @@ function openProgram(id, focus) {
   nameIn.value = p.name; ed.value = p.code;
   clearOut(); setStatus('');
   $('#prog-list').hidden = true; $('#prog-edit').hidden = false;
-  setPane('code'); pushView('edit');
+  setPane('code'); pushView('edit'); updatePlotsBtn();
   ed.scrollTop = 0; ed.setSelectionRange(0, 0);
   if (focus) setTimeout(() => ed.focus(), 60);
 }
@@ -525,7 +535,7 @@ function closeEditor(fromPop) {
 $('#ed-back').addEventListener('click', () => closeEditor());
 $('#prog-new').addEventListener('click', async () => { const p = await addProgram('Untitled', ''); renderList(); openProgram(p.id, true); });
 $('#prog-q').addEventListener('input', renderList);
-$$('#ed-seg button').forEach(b => b.addEventListener('click', () => setPane(b.dataset.pane)));
+$$('#ed-seg button').forEach(b => b.addEventListener('click', () => (b.dataset.pane === 'plots' ? setTab('plots') : setPane(b.dataset.pane))));
 
 /* ---- editor niceties: auto-indent ---- */
 ed.addEventListener('beforeinput', e => {
@@ -562,6 +572,10 @@ function appendOut(items) {
   }
   if (near) o.scrollTop = o.scrollHeight;
 }
+function updatePlotsBtn() {
+  const n = curId ? PlotView.count('p:' + curId) : 0, b = $('#ed-plots-btn');
+  b.textContent = n ? 'Plots (' + n + ')' : 'Plots'; b.classList.toggle('has', n > 0);
+}
 function setRunning(on) {
   const b = $('#ed-run'); b.classList.toggle('stop', on);
   b.innerHTML = on ? '<svg viewBox="0 0 24 24" class="fill"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>'
@@ -572,13 +586,16 @@ function runProgram() {
   if (run) { stopRun('Stopped'); return; }
   const p = byId(curId); if (!p) return;
   flushSave(); setPane('out'); clearOut();
-  const id = ++seq, w = takeWorker();
-  const r = run = { w, id, t0: performance.now(), timer: null };
-  setRunning(true); setStatus('running…');
+  const id = ++seq, w = takeWorker(), gkey = 'p:' + p.id;
+  PlotView.clearGroup(gkey);
+  const r = run = { w, id, t0: performance.now(), timer: null, plots: 0 };
+  setRunning(true); setStatus('running…'); updatePlotsBtn();
   const lib = {}; for (const q of programs) lib[q.name] = q.code;
   w.onmessage = e => {
     const m = e.data; if (m.id !== id) return;
     if (m.t === 'out') appendOut(m.items);
+    else if (m.t === 'plot') { PlotView.add(gkey, p.name || 'Program', m.pid, m.scene); r.plots++; updatePlotsBtn(); }
+    else if (m.t === 'unplot') { PlotView.remove(gkey, m.pids); updatePlotsBtn(); }
     else if (m.t === 'clear') clearOut();
     else if (m.t === 'done') finishRun(r, m);
   };
@@ -590,8 +607,11 @@ function elapsed(r) { const ms = performance.now() - r.t0; return ms < 1000 ? Ma
 function finishRun(r, m) {
   if (run !== r) return;
   clearTimeout(r.timer); r.w.terminate(); run = null; setRunning(false);
-  setStatus((m.ok ? '✓ ' : '✕ ') + elapsed(r), m.ok ? 'ok' : 'bad');
-  if (m.ok && !outLines.length) appendOut([['info', '(no output – use print(...) or return a value)']]);
+  const np = PlotView.count('p:' + curId);
+  setStatus((m.ok ? '✓ ' : '✕ ') + elapsed(r) + (np ? ' · ' + np + (np === 1 ? ' plot' : ' plots') : ''), m.ok ? 'ok' : 'bad');
+  updatePlotsBtn();
+  if (m.ok && np && !outLines.length) { setTab('plots'); return; }
+  if (m.ok && !outLines.length && !np) appendOut([['info', '(no output – use print(...) or return a value)']]);
   if (!m.ok && m.line) {
     const o = $('#out');
     o.append(h('button', { class: 'goto', type: 'button', text: 'Go to line ' + m.line, onclick: () => gotoLine(m.line) }));
@@ -633,6 +653,7 @@ function programMenu(p) {
 async function removeProgram(p) {
   if (editorOpen() && curId === p.id) { dirty = false; closeEditor(); }
   programs = programs.filter(x => x.id !== p.id);
+  PlotView.clearGroup('p:' + p.id);
   await DB.del(p.id); renderList();
   toast('Deleted “' + p.name + '”', { label: 'Undo', fn: async () => { programs.push(p); await DB.put({ ...p }); renderList(); } });
 }
@@ -697,6 +718,8 @@ async function openSettings() {
     h('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:0' },
       h('button', { class: 'btn', text: 'Export all', onclick: exportAll }),
       h('button', { class: 'btn', text: 'Import…', onclick: () => fileIn.click() })),
+    h('div', { class: 'actions', style: 'justify-content:flex-start;margin-top:-4px' },
+      h('button', { class: 'btn', text: 'Add example programs', onclick: async () => { const n = await addSeeds([...SEEDS, ...PLOT_SEEDS]); renderList(); toast(n ? n + ' examples added' : 'All examples are already there'); } })),
     persist,
     h('p', { class: 'note', text: 'Programs live only in this browser on this device. Export a backup now and then – clearing Chrome’s site data would delete them. ' +
       (mathVersion ? 'math.js ' + mathVersion + '.' : '') }));
@@ -708,9 +731,17 @@ $$('[data-open="settings"]').forEach(b => b.addEventListener('click', openSettin
 /* =====================================================================
    tabs, keyboard / viewport, back button
    ===================================================================== */
+let curTab = 'repl';
+function updateBadge(n) {
+  const b = $('#plots-badge'); const show = n > 0 && curTab !== 'plots';
+  b.hidden = !show; if (show) b.textContent = n;
+}
 function setTab(t) {
+  curTab = t;
   $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t));
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (t === 'plots') PlotView.shown();
+  updateBadge(PlotView.total());
   if (t === 'repl') setTimeout(() => { tape.scrollTop = tape.scrollHeight; }, 0);
 }
 $$('#tabs button').forEach(b => b.addEventListener('click', () => {
@@ -721,9 +752,12 @@ $$('#tabs button').forEach(b => b.addEventListener('click', () => {
 addEventListener('popstate', () => {
   if (popGuard > 0) { popGuard--; return; }
   if (!sheetEl.hidden) closeSheet(true);
+  else if (PlotView.viewerOpen()) PlotView.closeViewer(true);
   else if (editorOpen()) closeEditor(true);
 });
 
+$('#plots-clear').addEventListener('click', () => PlotView.clearAll());
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => PlotView.redraw());
 const app = $('#app'), vv = window.visualViewport;
 let maxH = 0, lastW = 0;
 function fit() {
@@ -795,6 +829,72 @@ print('f(x) =', F.evaluate({ x }));
 `],
 ];
 
+
+const PLOT_SEEDS = [
+['Plot: functions', `// Function plots. Expressions use math.js syntax, or pass a JS function.
+// Plots show up in the Plots tab (bottom bar).
+plot('sin(x)/x', [-20, 20], { title: 'sinc(x)' });
+
+plot(['sin(x)', 'cos(x)', 'sin(x) + cos(x)'], [0, 2 * pi],
+     { plotLegends: true, title: 'Waves' });
+
+// Poles and jumps are detected, and the y range is chosen sensibly
+plot('tan(x)', [-2 * pi, 2 * pi], { title: 'tan(x)' });
+
+// Adaptive sampling resolves the fast oscillation near 0
+plot(x => Math.sin(1 / x), [0.005, 0.5], { title: 'sin(1/x)' });
+`],
+['Plot: lists from code', `// ListPlot: plot data produced by your own code.
+
+// 1) A plain list: x is 1, 2, 3 ...
+const collatz = n => { let s = 0; while (n !== 1) { n = n % 2 ? 3 * n + 1 : n / 2; s++; } return s; };
+const steps = range(1, 201).toArray().map(collatz);
+listPlot(steps, { title: 'Collatz steps, n = 1 to 200', axesLabel: ['n', 'steps'] });
+
+// 2) [x, y] pairs, joined, with the area under the curve
+const xs = range(0, 10, 0.05).toArray();
+listLinePlot(xs.map(x => [x, Math.exp(-x / 4) * Math.sin(2 * x)]),
+             { title: 'Damped sine', filling: 'axis' });
+
+// 3) Several named series on a logarithmic y axis
+listLogPlot({
+  '2^x':   xs.map(x => [x, 2 ** x]),
+  '1.5^x': xs.map(x => [x, 1.5 ** x]),
+}, { joined: true, plotLegends: true });
+`],
+['Plot: statistics', `// A histogram of random data, overlaid with the theoretical density via show()
+const normal = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+const mu = 1.5, sigma = 0.8;
+const data = Array.from({ length: 3000 }, () => mu + sigma * normal());
+
+const h = histogram(data, { bins: 30, type: 'pdf' });
+const curve = plot(x => Math.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) / (sigma * Math.sqrt(2 * Math.PI)),
+                   [-1, 4], { display: false });
+show(h, curve, { title: 'Normal(1.5, 0.8)' });
+
+barChart({ Q1: [3, 5, 4], Q2: [4, 6, 2] },
+         { labels: ['A', 'B', 'C'], plotLegends: true, title: 'Sales' });
+`],
+['Plot: parametric and polar', `// Parametric and polar curves use equal axis scaling automatically
+parametricPlot(['cos(3 t)', 'sin(2 t)'], [0, 2 * pi], { title: 'Lissajous curve' });
+polarPlot('1 + cos(t)', [0, 2 * pi], { title: 'Cardioid' });
+polarPlot('sin(5 t)', [0, 2 * pi], { title: 'Rose' });
+
+// Polar data as [theta, r] pairs
+listPolarPlot(range(0, 6.3, 0.1).toArray().map(t => [t, 1 + t / 6]),
+              { joined: true, title: 'Spiral' });
+`],
+];
+async function addSeeds(list) {
+  const have = new Set(programs.map(p => p.name)); let n = 0, t = Date.now();
+  for (const [name, code] of list) {
+    if (have.has(name)) continue;
+    t -= 1000; const p = { id: uid(), name, code, created: t, updated: t };
+    programs.push(p); await DB.put(p).catch(() => {}); n++;
+  }
+  return n;
+}
+
 /* =====================================================================
    service worker
    ===================================================================== */
@@ -819,12 +919,14 @@ async function init() {
   buildKeys($('#keys-repl'), KEYS_REPL, () => inp);
   buildKeys($('#keys-ed'), KEYS_ED, () => ed);
   try { settings = { ...DEFAULTS, ...((await DB.get('settings')) || {}) }; } catch (_) {}
+  PlotView.init({ h, svg, toast, copyText, download, downloadBlob, pushView, popView, showMenu, closeSheet: () => closeSheet(), onChange: updateBadge });
   applySettings(); fit();
   try { programs = (await DB.all()) || []; } catch (_) { programs = []; }
   if (!programs.length && !settings.seeded) {
-    let t = Date.now();
-    for (const [name, code] of SEEDS) { t -= 1000; const p = { id: uid(), name, code, created: t, updated: t }; programs.push(p); await DB.put(p).catch(() => {}); }
-    settings.seeded = true; saveSettings();
+    await addSeeds(SEEDS); await addSeeds(PLOT_SEEDS);
+    settings.seeded = true; settings.seedVer = 2; saveSettings();
+  } else if ((settings.seedVer || 1) < 2) {
+    await addSeeds(PLOT_SEEDS); settings.seedVer = 2; saveSettings();
   }
   try { tapeHist = (await DB.get('tape')) || []; } catch (_) { tapeHist = []; }
   restoreTape(); renderList();

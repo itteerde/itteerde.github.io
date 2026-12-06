@@ -6,3 +6,14 @@ Phone:        host the folder on any static HTTPS host (GitHub Pages, Netlify, C
 Updating:     edit files, bump VERSION in sw.js, redeploy. The app shows an "Update ready - Reload" toast.
 Backups:      programs live in this browser only (IndexedDB). Use Settings -> Export all now and then.
 math.js:      math.js (15.3.0) is your uploaded file, unmodified; swap it for another build if you like.
+
+Plotting (v2)
+  Plots appear in the Plots tab. From a program or the REPL call, e.g.:
+    listPlot(ys)  listPlot(xs, ys)  listPlot([[x,y],...])  listLinePlot  listStepPlot
+    listLogPlot  listLogLogPlot  listLogLinearPlot  listPolarPlot
+    plot(f, [a,b])  logPlot  logLogPlot  logLinearPlot  parametricPlot  polarPlot
+    histogram  barChart  show(plotA, plotB)
+  f is a math.js expression string, a math.js function, or a JS function; every function also
+  exists with Wolfram capitalisation (Plot, ListPlot, Histogram, Show, ...).
+  Options: title, axesLabel, plotRange, plotLegends, joined, filling, gridLines, plotStyle, ...
+Files: index.html style.css app.js plotview.js worker.js plotapi.js sw.js manifest.json math.js icons

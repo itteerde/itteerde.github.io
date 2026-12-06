@@ -1,6 +1,6 @@
 'use strict';
 /* MobileMath worker: runs REPL input and programs, away from the UI thread. */
-importScripts('math.js');
+importScripts('math.js', 'plotapi.js');
 
 const M = self.math;
 let cfg = { numberType: 'number', precision: 14, notation: 'auto' };
@@ -77,6 +77,12 @@ const fakeConsole = { log: print, info: mk('info'), warn: mk('warn'), error: mk(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 self.print = print; self.console = fakeConsole; self.sleep = sleep;
 
+/* ---------- plotting (scenes are drawn by the page) ---------- */
+const PLOT = self.makePlotAPI(M, {
+  emit: (pid, scene) => postMessage({ t: 'plot', id: cur, pid, scene }),
+  unplot: pids => postMessage({ t: 'unplot', id: cur, pids })
+});
+
 /* ---------- configuration ---------- */
 function applyCfg(c) {
   cfg = Object.assign(cfg, c);
@@ -100,12 +106,13 @@ function installGlobals() {
 }
 
 /* ---------- compile user code ---------- */
+for (const k of Object.keys(PLOT)) { try { self[k] = PLOT[k]; } catch (e) {} }
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 function usedNames(code, extra) {
   const seen = new Set(extra), out = [];
   for (const m of code.matchAll(/[A-Za-z_$][\w$]*/g)) {
     const k = m[0];
-    if (seen.has(k) || RESERVED.has(k) || !(k in M)) continue;
+    if (seen.has(k) || RESERVED.has(k) || !(k in M || k in PLOT)) continue;
     seen.add(k); out.push(k);
   }
   return out;
@@ -134,12 +141,12 @@ async function runProgram(id, code, lib) {
     const module = { exports: {} };
     cache[name] = module;
     const { outer, names } = build(lib[name], ['module', 'exports'], false);
-    outer(M, print, fakeConsole, include, sleep, module, module.exports, ...names.map(n => M[n]))();
+    outer(M, print, fakeConsole, include, sleep, module, module.exports, ...names.map(n => (n in PLOT ? PLOT[n] : M[n])))();
     return module.exports;
   }
   try {
     const { outer, names } = build(code, [], true);
-    const r = await outer(M, print, fakeConsole, include, sleep, ...names.map(n => M[n]))();
+    const r = await outer(M, print, fakeConsole, include, sleep, ...names.map(n => (n in PLOT ? PLOT[n] : M[n])))();
     if (r !== undefined) emit('result', fmt(r));
     flush(); postMessage({ t: 'done', id, ok: true });
   } catch (e) {
@@ -170,12 +177,13 @@ async function runRepl(id, mode, code) {
     const t = code.trim();
     if (t === ':reset') { scope = {}; emit('info', 'variables cleared'); }
     else if (t === ':vars') {
-      const keys = Object.keys(scope).filter(k => k !== 'ans');
+      const keys = Object.keys(scope).filter(k => k !== 'ans' && !(k in PLOT));
       emit('result', keys.length ? keys.map(k => k + ' = ' + fmt(scope[k])).join('\n') : '(no variables)');
     } else if (t.startsWith(':help')) {
       const name = t.slice(5).trim();
       emit('result', name ? String(M.help(name)).trim() : 'Usage: :help sqrt   ·   :vars   ·   :reset   ·   :clear');
     } else if (mode === 'math') {
+      for (const k in PLOT) if (!(k in scope)) scope[k] = PLOT[k];
       const r = M.evaluate(code, scope);
       if (r !== undefined && !(M.isResultSet(r) && !r.entries.length)) {
         scope.ans = M.isResultSet(r) ? r.entries[r.entries.length - 1] : r;
