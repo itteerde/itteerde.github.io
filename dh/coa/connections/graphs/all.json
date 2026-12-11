@@ -3,96 +3,351 @@
   "version": 1,
   "directed": false,
   "meta": {
+    "title": "All",
     "dimension": "3d",
-    "title": "All"
+    "view": {
+      "dimension": "3d",
+      "target": [
+        0.087,
+        -26.426,
+        -10.734
+      ],
+      "halfHeight": 130.992,
+      "aspect": 1.831,
+      "direction": [
+        0.069,
+        0.257,
+        -0.964
+      ],
+      "up": [
+        -0.654,
+        0.752,
+        -0.082
+      ]
+    }
   },
   "nodes": [
     {
-      "label": "Thistle",
-      "x": -101.20039670339625,
-      "y": 9.201665032865861,
-      "z": 0,
-      "id": "n1",
+      "label": "Thistle Stormglow",
+      "x": -59.83742084328502,
+      "y": -51.378978823169334,
+      "z": 33.00334558309122,
       "group": "Party",
+      "url": "../characters/thistle.html",
       "color": "#bd0000",
-      "url": "../characters/thistle.html"
+      "id": "n1"
     },
     {
       "label": "Lome",
-      "x": -9.999989992670773,
-      "y": 87.06215954040675,
-      "z": 0,
-      "id": "n2",
+      "x": 14.997879526150866,
+      "y": -10.555463675819736,
+      "z": -17.591114172416113,
       "group": "Party",
+      "url": "../characters/lome.html",
       "color": "#bd0000",
-      "url": "../characters/lome.html"
+      "id": "n2"
     },
     {
       "label": "Hannibal",
-      "x": 84.98609928565669,
-      "y": 24.328719285893534,
-      "z": 0,
-      "id": "n3",
+      "x": 83.36065365790444,
+      "y": -10.929407526238904,
+      "z": -50.99810128884385,
       "group": "Party",
+      "url": "../characters/hannibal.html",
       "color": "#bd0000",
-      "url": "../characters/hannibal.html"
+      "id": "n3"
     },
     {
-      "label": "Glafourra",
-      "x": 44.106516998484786,
-      "y": -75.21978137812184,
-      "z": 0,
-      "id": "n4",
+      "label": "Glafourra Flataxe",
+      "x": -41.5976575013158,
+      "y": -107.52401899180364,
+      "z": -7.9980506594998815,
       "group": "Party",
+      "url": "../characters/glafourra.html",
       "color": "#bd0000",
-      "url": "../characters/glafourra.html"
+      "id": "n4"
     },
     {
       "label": "Nyx",
-      "x": -45.739413299535634,
-      "y": -72.5106807878884,
-      "z": 0,
-      "id": "n5",
-      "group": "Party",
-      "color": "#bd0000",
-      "url": "../characters/nyx.html"
+      "x": 115.83812211125031,
+      "y": -135.94777254357942,
+      "z": 79.13300387401442,
+      "group": "Dead",
+      "url": "../characters/nyx.html",
+      "color": "#AAAAAA",
+      "id": "n5"
     },
     {
       "label": "Party",
-      "x": -0.6284645251953733,
-      "y": 1.0322577914227422,
-      "z": 0,
-      "id": "n6",
+      "x": 30.276160240582676,
+      "y": -73.50731173574731,
+      "z": 39.70861447391614,
       "group": "Groups",
       "url": "../characters/index.html",
+      "shape": "diamond",
+      "id": "n6",
+      "color": "#FFA94D"
+    },
+    {
+      "label": "Pherria Jynks",
+      "x": -98.4615260393738,
+      "y": -101.66221712325975,
+      "z": -122.67466501867771,
+      "id": "n7",
+      "group": "Elturel",
+      "color": "#FFFF00",
+      "url": "../journals/session-01"
+    },
+    {
+      "label": "Elturel",
+      "x": -0.704881018577956,
+      "y": -83.1770790792604,
+      "z": -64.1153741031867,
+      "id": "n8",
+      "color": "#FFA94D",
+      "group": "Groups",
       "shape": "diamond"
+    },
+    {
+      "x": -58.85337505594807,
+      "y": -200.94238153677043,
+      "z": -108.15556433721412,
+      "id": "n14",
+      "color": "#FFFF00",
+      "label": "Ramius",
+      "group": "Elturel",
+      "url": "../journals/session-01"
+    },
+    {
+      "label": "Arielle Brightpaw",
+      "x": 61.951427854405196,
+      "y": -110.44166610175932,
+      "z": 147.25835161275472,
+      "id": "n16",
+      "group": "Dead",
+      "color": "#AAAAAA",
+      "url": "../characters/arielle.html"
+    },
+    {
+      "label": "Grandmaster Brambleknuckle",
+      "x": -100.99996728599088,
+      "y": 45.80135674461572,
+      "z": 42.1584256126816,
+      "id": "n18",
+      "url": "../journals/session-01.html#grandmasterBrambleknuckle"
+    },
+    {
+      "label": "Aelira Elaris",
+      "x": 111.94718660090254,
+      "y": 97.33753969030526,
+      "z": -78.7281600122855,
+      "id": "n19",
+      "url": "../journals/session-01.html#aeliriaElaris"
+    },
+    {
+      "label": "Toben Ashwick",
+      "x": -59.33285745355621,
+      "y": -21.697910582167882,
+      "z": -53.308646209937045,
+      "id": "n20",
+      "group": "Elturel",
+      "color": "#FFFF00",
+      "url": "../journals/session-01#tobenAshwick"
+    },
+    {
+      "label": "Lyra Elaris",
+      "x": 46.084492430914594,
+      "y": 148.988466480716,
+      "z": -50.92297543495331,
+      "id": "n24",
+      "url": "../journals/session-01.html#aeliriaElaris"
+    },
+    {
+      "label": "Asmodeus",
+      "x": -21.44195306395873,
+      "y": 67.6032892645542,
+      "z": -4.451813555134115,
+      "id": "n26",
+      "color": "#9500B3",
+      "group": "Hell"
+    },
+    {
+      "label": "Zariel",
+      "x": 23.5687475126992,
+      "y": 32.646865078045536,
+      "z": 73.4083134548793,
+      "id": "n31",
+      "group": "Hell",
+      "color": "#9500B3"
+    },
+    {
+      "label": "Katar Rillyn",
+      "x": -47.25982475395061,
+      "y": -121.20040495122639,
+      "z": 60.44648305698701,
+      "id": "n43",
+      "group": "Party",
+      "url": "../characters/katar.html",
+      "color": "#BD0000"
+    },
+    {
+      "label": "Vala Whistle",
+      "x": 1.379649500564824,
+      "y": 69.55420805125996,
+      "z": 117.04208531910987,
+      "id": "n48",
+      "url": "../journals/session-01.html#grandmasterBrambleknuckle"
     }
   ],
   "edges": [
     {
+      "id": "e7",
       "source": "n2",
-      "target": "n6",
-      "id": "e7"
+      "target": "n6"
     },
     {
+      "id": "e8",
       "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e10",
+      "source": "n5",
       "target": "n6",
-      "id": "e8"
+      "weight": 1
+    },
+    {
+      "id": "e11",
+      "source": "n1",
+      "target": "n6"
+    },
+    {
+      "source": "n6",
+      "target": "n8",
+      "id": "e12",
+      "label": "heroes of"
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "id": "e13"
+    },
+    {
+      "source": "n14",
+      "target": "n8",
+      "id": "e15"
+    },
+    {
+      "source": "n16",
+      "target": "n6",
+      "id": "e17"
+    },
+    {
+      "source": "n18",
+      "target": "n1",
+      "id": "e21"
+    },
+    {
+      "source": "n19",
+      "target": "n3",
+      "id": "e22"
+    },
+    {
+      "source": "n20",
+      "target": "n4",
+      "id": "e23",
+      "label": "student of"
+    },
+    {
+      "source": "n24",
+      "target": "n19",
+      "id": "e25"
+    },
+    {
+      "source": "n18",
+      "target": "n26",
+      "id": "e27"
+    },
+    {
+      "source": "n24",
+      "target": "n26",
+      "id": "e28"
+    },
+    {
+      "source": "n20",
+      "target": "n26",
+      "id": "e29"
+    },
+    {
+      "source": "n2",
+      "target": "n26",
+      "id": "e30"
+    },
+    {
+      "source": "n31",
+      "target": "n26",
+      "id": "e32"
+    },
+    {
+      "source": "n6",
+      "target": "n31",
+      "id": "e33",
+      "label": "killed"
+    },
+    {
+      "source": "n20",
+      "target": "n8",
+      "id": "e38"
     },
     {
       "source": "n4",
-      "target": "n6",
-      "id": "e9"
+      "target": "n8",
+      "id": "e39"
     },
     {
-      "source": "n5",
-      "target": "n6",
-      "id": "e10"
+      "source": "n3",
+      "target": "n8",
+      "id": "e40"
+    },
+    {
+      "source": "n2",
+      "target": "n8",
+      "id": "e41"
     },
     {
       "source": "n1",
+      "target": "n8",
+      "id": "e42"
+    },
+    {
+      "source": "n43",
       "target": "n6",
-      "id": "e11"
+      "id": "e45"
+    },
+    {
+      "source": "n43",
+      "target": "n4",
+      "id": "e46"
+    },
+    {
+      "source": "n43",
+      "target": "n1",
+      "id": "e47"
+    },
+    {
+      "source": "n1",
+      "target": "n48",
+      "id": "e49"
+    },
+    {
+      "source": "n48",
+      "target": "n18",
+      "id": "e50"
     }
   ]
 }
