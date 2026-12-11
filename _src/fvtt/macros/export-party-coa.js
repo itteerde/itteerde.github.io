@@ -28,6 +28,8 @@ const ACTOR_IDS = [
   'iOwI038GAydY4Ca9', // Hannibal
   'p4so43pZ4XUNqadL', // Thistle Stormglow
   'MzngrmhxSfUX813i', // Caleb Fuuldred
+  '816QhmBWjVjBmBtK', // Katar Rillyn
+  //'', // Mer
 ]; // Actor IDs, e.g. ["H6DSaCHG4p4BEI5t", "FyFRyyIWkPGJdykU"]
 
 const TRAITS = ['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'];

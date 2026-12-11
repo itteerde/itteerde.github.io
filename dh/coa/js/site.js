@@ -4,7 +4,7 @@
   const root = document.body.dataset.root || '';
   const NAV = [
     ['Home', 'index.html'],
-    ['The Party', 'characters/index.html', [['Lome', 'characters/lome.html'], ['Hannibal', 'characters/hannibal.html'], ['Glafourra', 'characters/glafourra.html'], ['Thistle', 'characters/thistle.html'], ['Arielle', 'characters/arielle.html'], ['Nyx', 'characters/nyx.html'], ['Caleb', 'characters/caleb.html']]],
+    ['The Party', 'characters/index.html', [['Lome', 'characters/lome.html'], ['Hannibal', 'characters/hannibal.html'], ['Glafourra', 'characters/glafourra.html'], ['Thistle', 'characters/thistle.html'], ['Katar', 'characters/katar.html'], ['Nyx', 'characters/nyx.html']]],
     ['Journals', 'journals/index.html', [['Lome’s Journal', 'journals/lomes-journal.html']]],
     ['Quests', 'quests/index.html', [['Collecting 42 Shark Teeth', 'quests/q_00001.html'], ['Collecting 43 Shark Teeth', 'quests/q_00002.html']]],
     ['Connections', 'connections/index.html', [['All', 'connections/all.html']]],
