@@ -8,30 +8,30 @@
     "view": {
       "dimension": "3d",
       "target": [
-        0.087,
-        -26.426,
-        -10.734
+        -40.7,
+        -65.926,
+        11.044
       ],
-      "halfHeight": 130.992,
+      "halfHeight": 338.962,
       "aspect": 1.831,
       "direction": [
-        0.069,
-        0.257,
-        -0.964
+        -0.073,
+        0.967,
+        0.244
       ],
       "up": [
-        -0.654,
-        0.752,
-        -0.082
+        -0.76,
+        0.325,
+        0.563
       ]
     }
   },
   "nodes": [
     {
       "label": "Thistle Stormglow",
-      "x": -59.83742084328502,
-      "y": -51.378978823169334,
-      "z": 33.00334558309122,
+      "x": -87.17635211472789,
+      "y": 36.81317235524837,
+      "z": -203.36341965488026,
       "group": "Party",
       "url": "../characters/thistle.html",
       "color": "#bd0000",
@@ -39,9 +39,9 @@
     },
     {
       "label": "Lome",
-      "x": 14.997879526150866,
-      "y": -10.555463675819736,
-      "z": -17.591114172416113,
+      "x": -66.32214283698745,
+      "y": -138.26802744857807,
+      "z": -106.50830033798512,
       "group": "Party",
       "url": "../characters/lome.html",
       "color": "#bd0000",
@@ -49,9 +49,9 @@
     },
     {
       "label": "Hannibal",
-      "x": 83.36065365790444,
-      "y": -10.929407526238904,
-      "z": -50.99810128884385,
+      "x": -130.49500943664955,
+      "y": -37.91421873119566,
+      "z": -75.93193617071557,
       "group": "Party",
       "url": "../characters/hannibal.html",
       "color": "#bd0000",
@@ -59,9 +59,9 @@
     },
     {
       "label": "Glafourra Flataxe",
-      "x": -41.5976575013158,
-      "y": -107.52401899180364,
-      "z": -7.9980506594998815,
+      "x": -31.685245071697807,
+      "y": -36.78101093527202,
+      "z": -216.040394969292,
       "group": "Party",
       "url": "../characters/glafourra.html",
       "color": "#bd0000",
@@ -69,9 +69,9 @@
     },
     {
       "label": "Nyx",
-      "x": 115.83812211125031,
-      "y": -135.94777254357942,
-      "z": 79.13300387401442,
+      "x": -112.62692152053918,
+      "y": -149.83144012672886,
+      "z": -300.18521606231866,
       "group": "Dead",
       "url": "../characters/nyx.html",
       "color": "#AAAAAA",
@@ -79,124 +79,307 @@
     },
     {
       "label": "Party",
-      "x": 30.276160240582676,
-      "y": -73.50731173574731,
-      "z": 39.70861447391614,
+      "x": -91.21069298651666,
+      "y": -76.70492517080055,
+      "z": -185.37145290421526,
       "group": "Groups",
       "url": "../characters/index.html",
+      "color": "#FFA94D",
       "shape": "diamond",
-      "id": "n6",
-      "color": "#FFA94D"
+      "id": "n6"
     },
     {
       "label": "Pherria Jynks",
-      "x": -98.4615260393738,
-      "y": -101.66221712325975,
-      "z": -122.67466501867771,
-      "id": "n7",
+      "x": 77.74513966628959,
+      "y": -137.77492825399455,
+      "z": -184.4696906041837,
       "group": "Elturel",
+      "url": "../journals/session-01",
       "color": "#FFFF00",
-      "url": "../journals/session-01"
+      "id": "n7"
     },
     {
       "label": "Elturel",
-      "x": -0.704881018577956,
-      "y": -83.1770790792604,
-      "z": -64.1153741031867,
-      "id": "n8",
-      "color": "#FFA94D",
-      "group": "Groups",
-      "shape": "diamond"
+      "x": -7.805014884103142,
+      "y": -64.36246627512094,
+      "z": -117.81995268438938,
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n8"
     },
     {
-      "x": -58.85337505594807,
-      "y": -200.94238153677043,
-      "z": -108.15556433721412,
-      "id": "n14",
-      "color": "#FFFF00",
       "label": "Ramius",
+      "x": 108.51712267664146,
+      "y": -88.83464096064927,
+      "z": 55.81287013842894,
       "group": "Elturel",
-      "url": "../journals/session-01"
+      "url": "../journals/session-01",
+      "color": "#FFFF00",
+      "id": "n14"
     },
     {
       "label": "Arielle Brightpaw",
-      "x": 61.951427854405196,
-      "y": -110.44166610175932,
-      "z": 147.25835161275472,
-      "id": "n16",
+      "x": -179.16182197979978,
+      "y": -158.78294584641486,
+      "z": -250.10844087685223,
       "group": "Dead",
+      "url": "../characters/arielle.html",
       "color": "#AAAAAA",
-      "url": "../characters/arielle.html"
+      "id": "n16"
     },
     {
       "label": "Grandmaster Brambleknuckle",
-      "x": -100.99996728599088,
-      "y": 45.80135674461572,
-      "z": 42.1584256126816,
-      "id": "n18",
-      "url": "../journals/session-01.html#grandmasterBrambleknuckle"
+      "x": -102.47996784519115,
+      "y": 142.1875021707928,
+      "z": -154.10774969405077,
+      "url": "../journals/session-01.html#grandmasterBrambleknuckle",
+      "id": "n18"
     },
     {
       "label": "Aelira Elaris",
-      "x": 111.94718660090254,
-      "y": 97.33753969030526,
-      "z": -78.7281600122855,
-      "id": "n19",
-      "url": "../journals/session-01.html#aeliriaElaris"
+      "x": -188.97391292698387,
+      "y": 59.03628654917356,
+      "z": 9.38163672116058,
+      "url": "../journals/session-01.html#aeliriaElaris",
+      "id": "n19"
     },
     {
       "label": "Toben Ashwick",
-      "x": -59.33285745355621,
-      "y": -21.697910582167882,
-      "z": -53.308646209937045,
-      "id": "n20",
+      "x": 10.648764629474758,
+      "y": 34.53944365579659,
+      "z": -152.24753834267491,
       "group": "Elturel",
+      "url": "../journals/session-01#tobenAshwick",
       "color": "#FFFF00",
-      "url": "../journals/session-01#tobenAshwick"
+      "id": "n20"
     },
     {
       "label": "Lyra Elaris",
-      "x": 46.084492430914594,
-      "y": 148.988466480716,
-      "z": -50.92297543495331,
-      "id": "n24",
-      "url": "../journals/session-01.html#aeliriaElaris"
+      "x": -306.75115961911143,
+      "y": 81.85504149736003,
+      "z": 58.52654290865837,
+      "url": "../journals/session-01.html#aeliriaElaris",
+      "id": "n24"
     },
     {
       "label": "Asmodeus",
-      "x": -21.44195306395873,
-      "y": 67.6032892645542,
-      "z": -4.451813555134115,
-      "id": "n26",
+      "x": -106.57136689710849,
+      "y": 19.398393991085886,
+      "z": -110.89912675715085,
+      "group": "Hell",
       "color": "#9500B3",
-      "group": "Hell"
+      "id": "n26"
     },
     {
       "label": "Zariel",
-      "x": 23.5687475126992,
-      "y": 32.646865078045536,
-      "z": 73.4083134548793,
-      "id": "n31",
+      "x": -8.165761791315918,
+      "y": -4.848869846505818,
+      "z": -81.7570492047499,
       "group": "Hell",
-      "color": "#9500B3"
+      "color": "#9500B3",
+      "id": "n31"
     },
     {
       "label": "Katar Rillyn",
-      "x": -47.25982475395061,
-      "y": -121.20040495122639,
-      "z": 60.44648305698701,
-      "id": "n43",
+      "x": -118.75904866057053,
+      "y": -20.023480847204645,
+      "z": -252.5455769684172,
       "group": "Party",
       "url": "../characters/katar.html",
-      "color": "#BD0000"
+      "color": "#BD0000",
+      "id": "n43"
     },
     {
       "label": "Vala Whistle",
-      "x": 1.379649500564824,
-      "y": 69.55420805125996,
-      "z": 117.04208531910987,
-      "id": "n48",
-      "url": "../journals/session-01.html#grandmasterBrambleknuckle"
+      "x": -121.37725890279965,
+      "y": 143.13933765470347,
+      "z": -245.8660085431917,
+      "url": "../journals/session-01.html#grandmasterBrambleknuckle",
+      "id": "n48"
+    },
+    {
+      "label": "Barachiel",
+      "x": 159.44812402367612,
+      "y": -254.2512857776214,
+      "z": 95.46551269777035,
+      "id": "n9",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Anagwendol",
+      "x": 155.42599142249088,
+      "y": -35.09125957971215,
+      "z": 226.51446647270055,
+      "id": "n10",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Jenevere",
+      "x": 108.65865341843747,
+      "y": 42.66535470997301,
+      "z": 3.478294785838553,
+      "id": "n11",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Adam [?]",
+      "x": -188.5119234895738,
+      "y": 14.492524587889172,
+      "z": -210.48458430437864,
+      "id": "n27",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "The Great Brothers",
+      "x": 199.64194359791125,
+      "y": -349.73043229212567,
+      "z": 126.29661231540831,
+      "id": "n35",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "River Styx",
+      "x": 139.429736458348,
+      "y": -364.22501844696785,
+      "z": 79.9220678485773,
+      "id": "n37",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "group": "Locations",
+      "sublabel": "1st layer of the Nine Hells (?)"
+    },
+    {
+      "label": "Maladomini",
+      "x": 105.30033786852303,
+      "y": 165.5331632465173,
+      "z": -0.713305190203313,
+      "id": "n45",
+      "shape": "square",
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls",
+      "sublabel": "7th layer of the Nine Hells"
+    },
+    {
+      "label": "The Eye Market",
+      "x": 182.83753772426545,
+      "y": 130.41262338142946,
+      "z": 18.536043758870917,
+      "id": "n53",
+      "shape": "square",
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Kordichai",
+      "x": 222.10250196196768,
+      "y": -53.00470261241846,
+      "z": 322.2551897882141,
+      "id": "n56",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Chasm of Found Things",
+      "x": -151.8013574732642,
+      "y": 152.89731947099335,
+      "z": 123.75644133156224,
+      "id": "n58",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Styxia",
+      "x": -40.592466931547065,
+      "y": 209.7085848582723,
+      "z": 183.12531203266283,
+      "id": "n59",
+      "shape": "square",
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "sublabel": "5th layer of the Nine Hells"
+    },
+    {
+      "label": "Sorrow Mine of Cania",
+      "x": 94.35084215569317,
+      "y": 131.08819058265462,
+      "z": -110.70892876893264,
+      "id": "n64",
+      "sublabel": "8th layer of the Nine Hells",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C"
+    },
+    {
+      "label": "Agora of Floating Knives",
+      "x": -21.370812510895515,
+      "y": -285.2940089370421,
+      "z": -55.636238996966966,
+      "id": "n67",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Dis",
+      "x": 52.20295376756929,
+      "y": -376.728178615494,
+      "z": 9.609893299012219,
+      "id": "n68",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "sublabel": "2nd layer of the Nine Hells"
+    },
+    {
+      "label": "The Hag's Arm",
+      "x": -61.54355430087623,
+      "y": 245.91798062836372,
+      "z": -57.61690398661973,
+      "id": "n72",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Malbolge",
+      "x": 5.14215725130599,
+      "y": 240.13468304072111,
+      "z": 55.44599392129997,
+      "id": "n73",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls",
+      "sublabel": "6th layer of the Nine Hells"
+    },
+    {
+      "label": "The Elemental Preserve",
+      "x": 114.7216779055771,
+      "y": 68.15540546110404,
+      "z": 302.27868070478695,
+      "id": "n77",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "url": "../journals/session-002.html#seekingSouls"
+    },
+    {
+      "label": "Phlegethos",
+      "x": 35.897075872219325,
+      "y": 167.3765499434601,
+      "z": 287.0632640234878,
+      "id": "n78",
+      "group": "Locations",
+      "shape": "square",
+      "color": "#5C5C5C",
+      "sublabel": "4th layer of the Nine Hells",
+      "url": "../journals/session-002.html#seekingSouls"
     }
   ],
   "edges": [
@@ -217,9 +400,9 @@
     },
     {
       "id": "e10",
+      "weight": 1,
       "source": "n5",
-      "target": "n6",
-      "weight": 1
+      "target": "n6"
     },
     {
       "id": "e11",
@@ -227,127 +410,262 @@
       "target": "n6"
     },
     {
-      "source": "n6",
-      "target": "n8",
       "id": "e12",
-      "label": "heroes of"
+      "label": "heroes of",
+      "source": "n6",
+      "target": "n8"
     },
     {
+      "id": "e13",
       "source": "n7",
-      "target": "n8",
-      "id": "e13"
+      "target": "n8"
+    },
+    {
+      "id": "e15",
+      "source": "n14",
+      "target": "n8"
+    },
+    {
+      "id": "e17",
+      "source": "n16",
+      "target": "n6"
+    },
+    {
+      "id": "e21",
+      "source": "n18",
+      "target": "n1"
+    },
+    {
+      "id": "e22",
+      "source": "n19",
+      "target": "n3"
+    },
+    {
+      "id": "e23",
+      "label": "student of",
+      "source": "n20",
+      "target": "n4"
+    },
+    {
+      "id": "e25",
+      "source": "n24",
+      "target": "n19"
+    },
+    {
+      "id": "e27",
+      "source": "n18",
+      "target": "n26"
+    },
+    {
+      "id": "e29",
+      "source": "n20",
+      "target": "n26"
+    },
+    {
+      "id": "e30",
+      "source": "n2",
+      "target": "n26"
+    },
+    {
+      "id": "e32",
+      "source": "n31",
+      "target": "n26"
+    },
+    {
+      "id": "e33",
+      "label": "killed",
+      "source": "n6",
+      "target": "n31"
+    },
+    {
+      "id": "e38",
+      "source": "n20",
+      "target": "n8"
+    },
+    {
+      "id": "e39",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e40",
+      "source": "n3",
+      "target": "n8"
+    },
+    {
+      "id": "e41",
+      "source": "n2",
+      "target": "n8"
+    },
+    {
+      "id": "e42",
+      "source": "n1",
+      "target": "n8"
+    },
+    {
+      "id": "e45",
+      "source": "n43",
+      "target": "n6"
+    },
+    {
+      "id": "e46",
+      "source": "n43",
+      "target": "n4"
+    },
+    {
+      "id": "e47",
+      "source": "n43",
+      "target": "n1"
+    },
+    {
+      "id": "e49",
+      "source": "n1",
+      "target": "n48"
+    },
+    {
+      "id": "e50",
+      "source": "n48",
+      "target": "n18"
     },
     {
       "source": "n14",
-      "target": "n8",
-      "id": "e15"
+      "target": "n9",
+      "id": "e19"
     },
     {
-      "source": "n16",
-      "target": "n6",
-      "id": "e17"
+      "source": "n14",
+      "target": "n10",
+      "id": "e20"
     },
     {
-      "source": "n18",
-      "target": "n1",
-      "id": "e21"
+      "source": "n14",
+      "target": "n11",
+      "id": "e24"
+    },
+    {
+      "source": "n11",
+      "target": "n31",
+      "id": "e26"
+    },
+    {
+      "source": "n27",
+      "target": "n43",
+      "id": "e31"
+    },
+    {
+      "source": "n27",
+      "target": "n26",
+      "id": "e34"
+    },
+    {
+      "source": "n9",
+      "target": "n35",
+      "id": "e36"
+    },
+    {
+      "source": "n9",
+      "target": "n37",
+      "id": "e43"
+    },
+    {
+      "source": "n35",
+      "target": "n37",
+      "id": "e44"
+    },
+    {
+      "source": "n11",
+      "target": "n45",
+      "id": "e52"
+    },
+    {
+      "source": "n11",
+      "target": "n53",
+      "id": "e54"
+    },
+    {
+      "source": "n53",
+      "target": "n45",
+      "id": "e55"
+    },
+    {
+      "source": "n56",
+      "target": "n10",
+      "id": "e57"
+    },
+    {
+      "source": "n58",
+      "target": "n59",
+      "id": "e60"
     },
     {
       "source": "n19",
-      "target": "n3",
-      "id": "e22"
+      "target": "n58",
+      "id": "e62"
+    },
+    {
+      "source": "n19",
+      "target": "n26",
+      "id": "e63"
     },
     {
       "source": "n20",
-      "target": "n4",
-      "id": "e23",
-      "label": "student of"
+      "target": "n64",
+      "id": "e65"
     },
     {
-      "source": "n24",
-      "target": "n19",
-      "id": "e25"
+      "source": "n67",
+      "target": "n68",
+      "id": "e70"
+    },
+    {
+      "source": "n2",
+      "target": "n67",
+      "id": "e71"
     },
     {
       "source": "n18",
-      "target": "n26",
-      "id": "e27"
+      "target": "n72",
+      "id": "e74"
     },
     {
-      "source": "n24",
-      "target": "n26",
-      "id": "e28"
+      "source": "n72",
+      "target": "n73",
+      "id": "e75"
     },
     {
-      "source": "n20",
-      "target": "n26",
-      "id": "e29"
+      "source": "n77",
+      "target": "n78",
+      "id": "e79"
     },
     {
-      "source": "n2",
-      "target": "n26",
-      "id": "e30"
+      "source": "n10",
+      "target": "n77",
+      "id": "e81"
     },
     {
-      "source": "n31",
-      "target": "n26",
-      "id": "e32"
+      "source": "n37",
+      "target": "n68",
+      "id": "e82"
     },
     {
-      "source": "n6",
-      "target": "n31",
-      "id": "e33",
-      "label": "killed"
+      "source": "n73",
+      "target": "n45",
+      "id": "e83"
     },
     {
-      "source": "n20",
-      "target": "n8",
-      "id": "e38"
+      "source": "n78",
+      "target": "n59",
+      "id": "e84"
     },
     {
-      "source": "n4",
-      "target": "n8",
-      "id": "e39"
+      "source": "n59",
+      "target": "n73",
+      "id": "e85"
     },
     {
-      "source": "n3",
-      "target": "n8",
-      "id": "e40"
-    },
-    {
-      "source": "n2",
-      "target": "n8",
-      "id": "e41"
-    },
-    {
-      "source": "n1",
-      "target": "n8",
-      "id": "e42"
-    },
-    {
-      "source": "n43",
-      "target": "n6",
-      "id": "e45"
-    },
-    {
-      "source": "n43",
-      "target": "n4",
-      "id": "e46"
-    },
-    {
-      "source": "n43",
-      "target": "n1",
-      "id": "e47"
-    },
-    {
-      "source": "n1",
-      "target": "n48",
-      "id": "e49"
-    },
-    {
-      "source": "n48",
-      "target": "n18",
-      "id": "e50"
+      "source": "n45",
+      "target": "n64",
+      "id": "e86"
     }
   ]
 }
