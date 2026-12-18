@@ -1,0 +1,386 @@
+{
+  "format": "graphscape",
+  "version": 1,
+  "directed": false,
+  "meta": {
+    "title": "All",
+    "dimension": "2d",
+    "view": {
+      "dimension": "2d",
+      "target": [
+        -33.904,
+        8.017,
+        0
+      ],
+      "halfHeight": 369.914,
+      "aspect": 1.831
+    }
+  },
+  "nodes": [
+    {
+      "label": "Grandmaster Brambleknuckle",
+      "x": 306.0145015428708,
+      "y": 190.44504006390375,
+      "z": 0,
+      "url": "../journals/session-01.html#grandmasterBrambleknuckle",
+      "id": "n18"
+    },
+    {
+      "label": "Aelira Elaris",
+      "x": -72.02453662600995,
+      "y": 269.1923811820992,
+      "z": 0,
+      "url": "../journals/session-01.html#aeliriaElaris",
+      "id": "n19"
+    },
+    {
+      "label": "Toben Ashwick",
+      "x": 270.66401974405693,
+      "y": -251.29896453131096,
+      "z": 0,
+      "url": "../journals/session-01#tobenAshwick",
+      "color": "#6AA6D9",
+      "id": "n20"
+    },
+    {
+      "label": "Barachiel",
+      "x": 70.93984182027079,
+      "y": -199.81758291920733,
+      "z": 0,
+      "url": "../journals/session-002.html#seekingSouls",
+      "id": "n9"
+    },
+    {
+      "label": "Anagwendol",
+      "x": -308.8900873963689,
+      "y": -17.085576941025753,
+      "z": 0,
+      "url": "../journals/session-002.html#seekingSouls",
+      "id": "n10"
+    },
+    {
+      "label": "Jenevere",
+      "x": 332.696414931572,
+      "y": -56.340637441443285,
+      "z": 0,
+      "url": "../journals/session-002.html#seekingSouls",
+      "id": "n11"
+    },
+    {
+      "label": "Adam Warden",
+      "x": 1.2347215221058618,
+      "y": 294.55347873289173,
+      "z": 0,
+      "url": "../journals/session-002.html#seekingSouls",
+      "id": "n27"
+    },
+    {
+      "label": "The Great Brothers",
+      "x": 119.17391013545281,
+      "y": -192.40822315147412,
+      "z": 0,
+      "url": "../journals/session-002.html#seekingSouls",
+      "id": "n35"
+    },
+    {
+      "label": "River Styx",
+      "x": 87.28965126564813,
+      "y": -96.48145062513672,
+      "z": 0,
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n37"
+    },
+    {
+      "label": "Maladomini",
+      "sublabel": "7th layer of the Nine Hells",
+      "x": 230.26326901580165,
+      "y": -78.02617442242477,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n45"
+    },
+    {
+      "label": "The Eye Market",
+      "x": 334.718564032815,
+      "y": -104.84471670015444,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n53"
+    },
+    {
+      "label": "Kordichai",
+      "x": -402.07963654122864,
+      "y": -11.562164769022285,
+      "z": 0,
+      "url": "../journals/session-002.html#seekingSouls",
+      "id": "n56"
+    },
+    {
+      "label": "Chasm of Found Things",
+      "x": -7.088199025610791,
+      "y": 194.10689031458674,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n58"
+    },
+    {
+      "label": "Styxia",
+      "sublabel": "5th layer of the Nine Hells",
+      "x": 45.259669715109204,
+      "y": 37.728786263772285,
+      "z": 0,
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n59"
+    },
+    {
+      "label": "Sorrow Mine of Cania",
+      "sublabel": "8th layer of the Nine Hells",
+      "x": 204.8226154293562,
+      "y": -163.07624972348935,
+      "z": 0,
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n64"
+    },
+    {
+      "label": "Agora of Floating Knives",
+      "x": -74.59556558546815,
+      "y": -278.93999996025656,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n67"
+    },
+    {
+      "label": "Dis",
+      "sublabel": "2nd layer of the Nine Hells",
+      "x": -14.335279132612145,
+      "y": -192.2736159370305,
+      "z": 0,
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n68"
+    },
+    {
+      "label": "The Hag's Arm",
+      "x": 241.02035268762336,
+      "y": 113.80889175519268,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n72"
+    },
+    {
+      "label": "Malbolge",
+      "sublabel": "6th layer of the Nine Hells",
+      "x": 156.3114797325744,
+      "y": 7.608147293640714,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n73"
+    },
+    {
+      "label": "The Elemental Preserve",
+      "x": -183.25681579477254,
+      "y": -25.085316126723303,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n77"
+    },
+    {
+      "label": "Phlegethos",
+      "sublabel": "4th layer of the Nine Hells",
+      "x": -38.04831201705495,
+      "y": -38.69395006765073,
+      "z": 0,
+      "group": "Locations",
+      "url": "../journals/session-002.html#seekingSouls",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n78"
+    },
+    {
+      "label": "?",
+      "sublabel": "3rd layer of the Nine Hells",
+      "x": -8.674125824731757,
+      "y": -112.75160596959797,
+      "z": 0,
+      "group": "Locations",
+      "color": "#5C5C5C",
+      "shape": "square",
+      "id": "n15"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e36",
+      "source": "n9",
+      "target": "n35"
+    },
+    {
+      "id": "e43",
+      "source": "n9",
+      "target": "n37"
+    },
+    {
+      "id": "e44",
+      "source": "n35",
+      "target": "n37"
+    },
+    {
+      "id": "e52",
+      "source": "n11",
+      "target": "n45"
+    },
+    {
+      "id": "e54",
+      "source": "n11",
+      "target": "n53"
+    },
+    {
+      "id": "e55",
+      "source": "n53",
+      "target": "n45"
+    },
+    {
+      "id": "e57",
+      "source": "n56",
+      "target": "n10"
+    },
+    {
+      "id": "e60",
+      "source": "n58",
+      "target": "n59"
+    },
+    {
+      "id": "e62",
+      "source": "n19",
+      "target": "n58"
+    },
+    {
+      "id": "e65",
+      "source": "n20",
+      "target": "n64"
+    },
+    {
+      "id": "e70",
+      "source": "n67",
+      "target": "n68"
+    },
+    {
+      "id": "e74",
+      "source": "n18",
+      "target": "n72"
+    },
+    {
+      "id": "e75",
+      "source": "n72",
+      "target": "n73"
+    },
+    {
+      "id": "e79",
+      "source": "n77",
+      "target": "n78"
+    },
+    {
+      "id": "e81",
+      "source": "n10",
+      "target": "n77"
+    },
+    {
+      "id": "e82",
+      "source": "n37",
+      "target": "n68"
+    },
+    {
+      "id": "e83",
+      "source": "n73",
+      "target": "n45"
+    },
+    {
+      "id": "e84",
+      "source": "n78",
+      "target": "n59"
+    },
+    {
+      "id": "e85",
+      "source": "n59",
+      "target": "n73"
+    },
+    {
+      "id": "e86",
+      "source": "n45",
+      "target": "n64"
+    },
+    {
+      "id": "e16",
+      "source": "n15",
+      "target": "n78"
+    },
+    {
+      "id": "e18",
+      "source": "n68",
+      "target": "n15"
+    },
+    {
+      "source": "n27",
+      "target": "n58",
+      "id": "e1"
+    },
+    {
+      "source": "n37",
+      "target": "n15",
+      "id": "e2"
+    },
+    {
+      "source": "n37",
+      "target": "n78",
+      "id": "e3"
+    },
+    {
+      "source": "n37",
+      "target": "n59",
+      "id": "e4"
+    },
+    {
+      "source": "n37",
+      "target": "n73",
+      "id": "e5"
+    },
+    {
+      "source": "n37",
+      "target": "n45",
+      "id": "e6"
+    },
+    {
+      "source": "n37",
+      "target": "n64",
+      "id": "e7"
+    }
+  ]
+}

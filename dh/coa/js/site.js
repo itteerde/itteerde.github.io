@@ -7,7 +7,7 @@
     ['The Party', 'characters/index.html', [['Lome', 'characters/lome.html'], ['Hannibal', 'characters/hannibal.html'], ['Glafourra', 'characters/glafourra.html'], ['Thistle', 'characters/thistle.html'], ['Katar', 'characters/katar.html'], ['Nyx', 'characters/nyx.html']]],
     ['Journals', 'journals/index.html', [['Lome’s Journal', 'journals/lomes-journal.html']]],
     ['Essays', 'essays/index.html', [['The Nine Hells', 'essays/the-nine-hells.html']]],
-    ['Connections', 'connections/index.html', [['All', 'connections/all.html']]],
+    ['Connections', 'connections/index.html', [['All', 'connections/all.html'], ['The Nine Hells', 'connections/the-nine-hells.html']]],
     ['Contacts', 'contacts/index.html', [['Isolde Varrow', 'contacts/c_00001.html']]],
   ];
   const url = h => root + h;
