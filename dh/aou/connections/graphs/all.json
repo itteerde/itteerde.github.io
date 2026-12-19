@@ -8,17 +8,23 @@
     "view": {
       "dimension": "3d",
       "target": [
-        232.933,
-        -185.118,
-        205.251
+        -84.229,
+        -72.135,
+        85.608
       ],
-      "halfHeight": 335.559,
+      "halfHeight": 434.982,
       "aspect": 1.831,
       "direction": [
-        -0.769,
-        -0.547,
-        0.331
-      ]
+        0.8,
+        -0.504,
+        -0.324
+      ],
+      "up": [
+        -0.908,
+        -0.418,
+        0
+      ],
+      "hiddenGroups": []
     },
     "views": [
       {
@@ -26,39 +32,27 @@
         "view": {
           "dimension": "3d",
           "target": [
-            232.933,
-            -185.118,
-            205.251
+            229.201,
+            -253.383,
+            196.184
           ],
-          "halfHeight": 335.559,
+          "halfHeight": 247.307,
           "aspect": 1.831,
           "direction": [
             -0.792,
             -0.516,
             0.326
-          ]
-        }
-      },
-      {
-        "name": "Group",
-        "view": {
-          "dimension": "3d",
-          "target": [
-            -68.556,
-            -76.422,
-            4.467
-          ],
-          "halfHeight": 248.071,
-          "aspect": 1.831,
-          "direction": [
-            -0.499,
-            -0.651,
-            0.572
           ],
           "up": [
-            0.091,
-            0.988,
-            0.121
+            0,
+            1,
+            0
+          ],
+          "hiddenGroups": [
+            "Celsian Athenaeum",
+            "Damask Queens",
+            "Demons",
+            "Essenburg"
           ]
         }
       }
