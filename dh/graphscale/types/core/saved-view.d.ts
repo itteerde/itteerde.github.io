@@ -22,3 +22,14 @@ export declare function viewSlug(name: string): string;
  * ignoring case, or its URL friendly form, in that order of preference.
  */
 export declare function findViewByUrlName(views: NamedView[], text: string): NamedView | undefined;
+export interface ViewMenuEntry {
+    label: string;
+    view: SavedView;
+    /** The entry is the start view of the graph. */
+    start: boolean;
+}
+/** What the views menu of a viewer lists: the start view first (so there is always a way back to it), then the named views. */
+export declare function viewMenuEntries(meta: {
+    view?: SavedView;
+    views?: NamedView[];
+} | undefined): ViewMenuEntry[];
