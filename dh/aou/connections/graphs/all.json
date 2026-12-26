@@ -506,6 +506,17 @@
       "url": "../journals/session-037.html#deadGuy",
       "color": "#DB8000",
       "id": "n51"
+    },
+    {
+      "label": "Azrakiel",
+      "x": 75.91066712254238,
+      "y": -284.1689067696425,
+      "z": 47.40168496181951,
+      "id": "n17",
+      "sublabel": "The Chainbound Prophet",
+      "group": "Dead",
+      "url": "../journals/session-038.html",
+      "color": "#C4C4C4"
     }
   ],
   "edges": [
@@ -752,31 +763,31 @@
     },
     {
       "id": "e29",
-      "label": "enforcer",
+      "label": "specialist",
       "source": "n4",
       "target": "n21"
     },
     {
       "id": "e37",
-      "label": "grunt",
+      "label": "specialist",
       "source": "n1",
       "target": "n21"
     },
     {
       "id": "e39",
-      "label": "grunt",
+      "label": "specialist",
       "source": "n2",
       "target": "n21"
     },
     {
       "id": "e41",
-      "label": "grunt",
+      "label": "specialist",
       "source": "n5",
       "target": "n21"
     },
     {
       "id": "e43",
-      "label": "grunt",
+      "label": "specialist",
       "source": "n3",
       "target": "n21"
     },
@@ -817,6 +828,17 @@
       "id": "e73",
       "source": "n51",
       "target": "n21"
+    },
+    {
+      "source": "n6",
+      "target": "n17",
+      "id": "e46",
+      "label": "killed pit-fighting"
+    },
+    {
+      "source": "n21",
+      "target": "n17",
+      "id": "e47"
     }
   ]
 }
