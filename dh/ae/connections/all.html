@@ -25,8 +25,8 @@
     <script>
       const fiveMinBucket = Math.floor(Date.now() / (5 * 60 * 1000));
       const thirtyMinBucket = Math.floor(Date.now() / (5 * 60 * 1000));
-      document.getElementById('graph').setAttribute('data-src', '../data/graphs/all-graph.json?t=' + fiveMinBucket);
-      document.getElementById('graph').setAttribute('data-config', '../data/graphs/all.jsonc?t=' + thirtyMinBucket);
+      document.getElementById('graph').setAttribute('data-src', './graphs/all-graph.json?t=' + fiveMinBucket);
+      document.getElementById('graph').setAttribute('data-config', './graphs/all-config.json?t=' + thirtyMinBucket);
     </script>
     <script src="../../../dh/graphscale/standalone/graphscape.standalone.js"></script>
 </body>
