@@ -95,11 +95,12 @@
       "id": "n8"
     },
     {
-      "label": "Node 9",
+      "label": "Nadia Feem",
       "x": 92.89974809447764,
       "y": -58.95494793673675,
       "z": 0.15461079452654758,
-      "id": "n48"
+      "id": "n48",
+      "url": "../journals/session-001.html#nadia"
     }
   ],
   "edges": [
@@ -139,9 +140,9 @@
       "target": "n8"
     },
     {
+      "id": "e49",
       "source": "n8",
-      "target": "n48",
-      "id": "e49"
+      "target": "n48"
     }
   ]
 }
