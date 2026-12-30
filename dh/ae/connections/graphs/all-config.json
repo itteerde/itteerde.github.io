@@ -1,0 +1,12 @@
+{
+  "theme": "dark",
+  "node": {
+    "borderWidth": 0.3
+  },
+  "camera": {
+    "rotation": "free"
+  },
+  "links": {
+    "target": "self"
+  }
+}
