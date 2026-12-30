@@ -56,7 +56,9 @@ blockquote cite{display:block;font-style:normal;font-size:.9rem;margin-top:.3rem
 .topbar,.scrim{display:none}
 
 /* ---- The parchment sheet ---- */
-.sheet{max-width:var(--sheet-w);margin:0 auto;padding:clamp(1.2rem,4vw,3rem);color:var(--ink);border-radius:.25rem;
+.sheet{
+  counter-reset: footnote-counter;
+  max-width:var(--sheet-w);margin:0 auto;padding:clamp(1.2rem,4vw,3rem);color:var(--ink);border-radius:.25rem;
   background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.4),transparent 65%),linear-gradient(var(--parch),var(--parch-2));
   box-shadow:inset 0 0 3.5rem rgba(90,60,20,.5),0 0 0 3px var(--wood),0 0 0 5px var(--brass),0 1.4rem 2.6rem rgba(0,0,0,.6)}
 .foot{max-width:var(--sheet-w);margin:1.5rem auto 0;text-align:center;font-size:.85rem;color:var(--verdigris)}
