@@ -271,3 +271,70 @@ tbody tr:nth-child(even){background:rgba(255,255,255,.2)}
   color:var(--brass);background:none;border:0;cursor:pointer;transition:transform .2s}
 .nav li.is-open>.fold{transform:rotate(90deg)}
 .nav .fold:hover{color:var(--brass-hi)}
+
+
+/* ---- Column alignment helpers (desktop) ---- */
+.col-left   { text-align: left; }
+.col-center { text-align: center; }
+.col-right  { text-align: right; }
+
+/* ---- Mobile stacked-card tables (opt-in via class="table-cards") ---- */
+@media (max-width: 40rem) {
+  .table-cards thead {
+    display: none;
+  }
+
+  .table-cards tbody,
+  .table-cards tr {
+    display: block;
+  }
+
+  .table-cards tr {
+    margin-bottom: 1rem;
+    padding: 0.4rem 0.7rem;
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--brass-lo);
+    border-radius: 0.3rem;
+    box-shadow: 0 2px 0 rgba(60, 35, 10, 0.25);
+  }
+
+  .table-cards tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .table-cards td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px dotted var(--brass-lo);
+    text-align: right; /* forces clean right-aligned value on mobile cards */
+  }
+
+  .table-cards td::before {
+    content: attr(data-label);
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--wood);
+    text-align: left;
+  }
+
+  /* Give the last column (Effect) full width underneath */
+  .table-cards td:last-child {
+    display: block;
+    border-bottom: 0;
+    padding-top: 0.5rem;
+    text-align: left;
+  }
+
+  .table-cards td:last-child::before {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .table-cards td:empty {
+    display: none;
+  }
+}
