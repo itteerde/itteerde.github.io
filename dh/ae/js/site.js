@@ -5,9 +5,9 @@
   const NAV = [
     ['Home', 'index.html'],
     ['The Crew', 'characters/index.html', [['Old Man Kelly', 'characters/kelly.html'], ['Enona', 'characters/enona.html'], ['Corinne', 'characters/corinne.html'], ['Mirielle', 'characters/amber.html'], ['Nikki', 'characters/nikki.html'], ['Sinder', 'characters/sinder.html'], ['Suture', 'characters/suture.html']]],
-    ['Journals', 'journals/index.html', [['Captain’s Log', 'journals/captains-log.html'], ['Enona’s Log', 'journals/enonas-log.html'], ['Corinne’s Log', 'journals/corinnes-log.html'], ['Mirielle’s Log', 'journals/ambers-log.html'], ['Nikki’s Log', 'journals/nikkis-log.html'], ['Sinder’s Log', 'journals/sinders-log.html'], ['Suture’s Log', 'journals/sutures-log.html'], ['Session 1: Landfall', 'journals/session-01.html']]],
+    ['Journals', 'journals/index.html', [['Enona’s Log', 'journals/enonas-log.html']]],
     ['Connections', 'connections/index.html', [['Contacts', 'connections/all.html']]],
-    ['Essays', 'essays/index.html', [[`Reputation`, 'essays/reputation.html']]]
+    ['Essays', 'essays/index.html', [[`Reputation`, 'essays/reputation.html'], ['Logistics', 'essays/logistics.html']]]
   ];
   const url = h => root + h;
   // Compare paths without ".html", "index.html" or a trailing slash, so pretty-URL servers (serve, Netlify, Cloudflare Pages) still match.
