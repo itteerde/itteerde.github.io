@@ -2,7 +2,7 @@
   "name": "ws-tools",
   "private": true,
   "scripts": {
-    "search:dh-ae": "pagefind --site AEExport/ws --output-subdir pagefind",
+    "search:dh-ae": "pagefind --site dh/ae --output-subdir pagefind",
     "search:dh-coa": "pagefind --site dh/coa --output-subdir pagefind",
     "search:dh-aou": "pagefind --site dh/aou --output-subdir pagefind",
     "search": "npm run search:dh-ae && npm run search:dh-coa && npm run search:dh-aou",
